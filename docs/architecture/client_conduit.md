@@ -1,0 +1,49 @@
+# Client conduit: apps → Haven → Slyyd
+
+How user-facing apps on a device reach their DART. As of 2026-11-28.
+Component detail (size budget, CLI, build phases) stays in [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven).
+
+## Decided
+
+| Topic | Decision |
+| --- | --- |
+| Where Slyyd runs | In the user's DART, reached through the edge router (TLS / SNI passthrough); wakes on connect (~1 s cold) |
+| Where Haven runs | On the user's devices; the only conduit for Mobile, Desktop, Mailr, Shot and Slyy Office (ADR 0003). Desktop OSes: shared daemon `havend`. Mobile: HavenKit inside each app (P3) |
+| Haven's peer | Slyyd only. Pi-Host is a replaceable component behind Slyyd; Haven never reaches it |
+| Wire to DART | RACP v1 over WSS 443 (`contracts/racp/v1`). host-core's internal RPC never leaves the VM |
+| Wire to apps | haven.v1: JSON-RPC 2.0, one message per line, local socket mode 0600 (`contracts/haven/v1`) |
+| Credentials | Haven stores no secrets. Slyyd holds provider keys and MCP credentials. Mailr holds its own mail passwords and Google / Microsoft OAuth |
+| Model calls | Apps ask for a class (fast, smart, vision, embed); Haven forwards `chat/stream` to Slyyd; Slyyd maps class → model and calls the provider |
+| Agent runs | On Pi-Host in the DART. Desktop (gateway build) is a front end; Haven passes its agent traffic through opaquely, all-or-nothing grant per app |
+| Write confirms | Shown in Slyy Desktop. Mailr's own automation rules stay in Mailr |
+| Caller identity | From the OS (socket peer uid; macOS audit token → code signature vs Slyy Team ID), never from request fields |
+| Local files for agents | One-way sync desktop → DART of folders the user picks; read-only mirror; files > 25 MB skipped |
+| OpenAI-compatible endpoint | Dropped |
+| Desktop offline | Pi-Host runs continue; write confirms wait; Desktop catches up on reconnect |
+
+## Haven ↔ Slyyd authentication
+
+| Option | How | Strength | Weakness | Size |
+| --- | --- | --- | --- | --- |
+| A. Device mTLS | Device key, short-lived client cert from VM | Strongest | Breaks if TLS is terminated; needs a CA on the VM | ~20 KB |
+| B. Slyy account OAuth (bearer) | PKCE sign-in, short-lived token | Simplest | Stolen token works anywhere until expiry | ~0 |
+| **C. B + DPoP (recommended)** | Token bound to non-exportable Secure Enclave / TPM key; each request signed | Stolen token useless; works through proxies; per-device revoke | One ECDSA signature per request | ~15 KB |
+| D. Pasted API key | Manual | Trivial | Weak, no binding | ~0 |
+| E. Network tunnel | WireGuard-style | Any protocol | Far over Haven's 1 MB cap | MBs |
+
+Recommendation C, with Slyyd's certificate pinned. Reverse direction (write confirms, sync control): Haven keeps one outbound authenticated stream open; the VM never dials the device.
+Open: P2 (where the device key lives), P6 (DPoP vs RACP `pdt1.` bearer device tokens paired by QR), P7 (endpoint + cert trust).
+
+## Slyyd today (slyy-desktop, 2026-11-28)
+
+- host-core (Rust) owns SQLite, tools, permissions, secrets, plans; runs no agent, calls no model. Agent loop and model calls live in the Node pi sidecar (`packages/agent-runtime`).
+- `apps/pi-host` bundles host-core + sidecar headless and serves RACP (ADR 0284, 0285): sessions, turns, `session/event` streams with cursors, `approval/request|respond`, workspace tools. Auth: bearer device tokens `pdt1.` minted by single-use pairing tokens. Loopback only today (SSH port forward).
+- host-core speaks only stdio JSON-RPC to a trusted parent (ADR 0011, 0205). A network API for Slyyd needs a new ADR (P5).
+- No raw model-completion call on any wire; `completeOneShot` exists only in Electron Main. Mailr and Shot need one (P4).
+
+## Flows (v1)
+
+1. First use (Shot): `haven/initialize` → identity from socket peer → `grants/request {classes:["vision"]}` → `pending` → user decides in Haven's tray app → `grants/decided`.
+2. Model call (Mailr summarises): `chat/stream {class:"fast"}` → grant check → RACP to Slyyd (wakes DART) → deltas back as `chat/delta`.
+3. Agent write (Desktop sends a mail): session via pass-through → Pi-Host asks → Slyyd holds tool call, approval request → Haven relays to Desktop → user approves → Slyyd sends with user's credentials.
+4. Folder sync: user picks folder in Haven → watch, hash, upload ≤ 25 MB → read-only mirror in workspaces.

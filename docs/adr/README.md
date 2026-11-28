@@ -1,0 +1,11 @@
+# Cross-repo ADRs
+
+Numbered `NNNN_title.md`, never renumbered. Only decisions that bind more than one repo. Repo-local ADRs stay in their repo (e.g. slyy-desktop `docs/adr`); link them, don't copy.
+
+Template: Status (proposed / accepted / superseded by NNNN) · Date · Closes (IDs from `../decisions_open.md`) · Context · Decision · Consequences.
+
+| No | Title | Status |
+| --- | --- | --- |
+| 0001 | [Architecture lives in mySlyy/.github, git is canonical](0001_architecture_home.md) | accepted |
+| 0002 | [Shared wire contracts live in mySlyy/.github/contracts](0002_shared_contracts.md) | accepted |
+| 0003 | [All clients reach the DART only through Haven](0003_all_clients_through_haven.md) | accepted |
