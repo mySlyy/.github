@@ -1,0 +1,59 @@
+# Compatibility matrix: which component version speaks which contract version.
+# Update the row in the same PR / release that changes a component's contract use.
+# Checked by scripts/check_contracts.py (paths exist, hashes match).
+# As of 2026-11-28.
+
+[contracts.racp-v1]
+path = "contracts/racp/v1/racp.schema.json"
+sha256 = "d0bf6220027648fb2c987592119a5fb2ea64ce5743bcc1b4a49755fad2d32ba9"
+source = "mySlyy/slyy-desktop@527bbfb (branch slyy-desktop-main), packages/shared/fixtures/racp.schema.json"
+
+[contracts.haven-v1]
+path = "contracts/haven/v1/haven.schema.json"
+sha256 = ""            # not written yet (C3)
+source = "authored here"
+
+# role: server | client
+[components.slyy-desktop]
+repo = "mySlyy/slyy-desktop"
+version = "0.23.0-beta.2"
+uses = [
+  { contract = "racp-v1", role = "server", note = "apps/pi-host; main fixture lacks pairing types (22 of 26 definitions), slyy-desktop-main matches" },
+  { contract = "racp-v1", role = "client", note = "gateway desktop build, through Haven pass-through (ADR 0003)" },
+]
+
+[components.slyy-mo]
+repo = "mySlyy/slyy-mo"
+version = "unreleased"
+uses = [
+  { contract = "racp-v1", role = "client", vendored = "contract/racp.schema.json", sha256 = "d0bf6220027648fb2c987592119a5fb2ea64ce5743bcc1b4a49755fad2d32ba9", note = "direct today; moves into HavenKit (ADR 0003)" },
+]
+
+[components.slyy-office]
+repo = "planned, no repo yet"
+version = "future"
+uses = [
+  { contract = "haven-v1", role = "client", note = "ADR 0003" },
+]
+
+[components.slyy-haven]
+repo = "mySlyy/slyy-haven"
+version = "0.1.0"      # untagged
+uses = [
+  { contract = "haven-v1", role = "server" },
+  { contract = "racp-v1", role = "client", note = "phase 3, not built" },
+]
+
+[components.slyy-mailr]
+repo = "mySlyy/slyy-mailr"
+version = "0.6.1"
+uses = [
+  { contract = "haven-v1", role = "client", note = "hand-written HavenClient; incompatible with havend today (C3)" },
+]
+
+[components.shot]
+repo = "mySlyy/shot"
+version = "2.5.0"
+uses = [
+  { contract = "haven-v1", role = "client", note = "planned (Haven phase 4)" },
+]

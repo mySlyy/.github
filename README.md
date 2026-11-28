@@ -1,1 +1,42 @@
-# .github
+# mySlyy architecture hub
+
+Single home for Slyy architecture, cross-repo decisions, shared contracts and the compatibility matrix.
+Code stays in each program's repo. This repo holds what more than one repo must agree on.
+
+Source of truth: git (ADR 0001). claude.ai pages are drafting canvases; a design is decided when its PR here is merged.
+
+## Layout
+
+| Path | What | Owner |
+| --- | --- | --- |
+| `docs/architecture/` | System overview, DART, client conduit (Haven), security + MITM risk | Architecture |
+| `docs/adr/` | Cross-repo decisions, numbered `NNNN_title.md` | Architecture |
+| `docs/decisions_open.md` | One register of open design decisions (P-, C-, A- IDs) | Architecture |
+| `docs/components.md` | Every repo: role, artefact, version, docs location | Architecture |
+| `docs/glossary.md` | One name per thing | Architecture |
+| `docs/CRIE/` | Conflict / redundancy / integration reviews | Architecture |
+| `contracts/` | Wire contracts shared by apps and DART: RACP v1, haven.v1 | Protocol owners (see `contracts/README.md`) |
+| `compat/matrix.toml` | Which component version speaks which contract version | Release owners |
+| `specs/` | Cross-cutting specs, numbered `NNN_title.md` | Architecture |
+| `scripts/` | Checks run by CI on this repo | - |
+| `profile/README.md` | Public org landing page | - |
+
+## Design flow
+
+1. Draft in a claude.ai page or an issue here (label `design`).
+2. Open a PR here: ADR (status `proposed`) + changes to `docs/architecture/` and, if needed, `contracts/`.
+3. Merge = decided. Close the matching ID in `docs/decisions_open.md`.
+4. Program repos implement against the merged contract version and bump their row in `compat/matrix.toml`.
+
+## Parallel evolution of code and binaries
+
+- Contracts are versioned (`contracts/<proto>/v<major>/`). Minor additions keep the major; a new major gets a new folder.
+- Each program pins a contract by path + SHA-256 (listed in `compat/matrix.toml`) and fails CI when its vendored copy differs.
+- Releases of every program publish to [mySlyy/releases](https://github.com/mySlyy/releases); the matrix row is updated in the same release.
+- Rollout rings in the DART (org/AUD first, then stewards, users) tolerate one version of skew (see `docs/architecture/dart.md`).
+
+## Sources migrated
+
+See `docs/sources.md` for which claude.ai pages were folded into which files.
+
+Checks: `python3 scripts/check_contracts.py`

@@ -1,0 +1,12 @@
+# Cross-cutting specs
+
+Numbered `NNN_title.md`, referenced by number in code and docs. Only specs that span repos (e.g. a RACP operation all clients need). Component specs stay in their repo:
+
+| Repo | Specs |
+| --- | --- |
+| slyy-desktop | `docs/spec/` |
+| slyy-go | `specs/001–007` |
+| slyy-haven | functional spec + build plan (moving from claude.ai into `docs/`) |
+| slyy-mailr | `Docs/project-book/spec.html` |
+
+Next candidate: `001_racp_one_shot_completion.md` (P4), needed by Haven, Mailr and Shot.
