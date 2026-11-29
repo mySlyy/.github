@@ -13,7 +13,7 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P6 | Device binding | RACP bearer `pdt1.` / `ppt1.` paired by QR vs DPoP-bound tokens; reconcile | Slyyd team / security | Haven phase 3, mobile |
 | P7 | Who sets the DART URL / port, and cert trust | User setting or org policy; pin on first connect or key published in Slyy account | Product / security | Haven phase 3 |
 | P4 | Streamed one-shot completion for Mailr and Shot | RACP has none; `completeOneShot` only in Electron Main. Add a RACP operation | Slyyd team | Mailr / Shot AI via Haven |
-| C3 | haven.v1 wire mismatch between Mailr and havend | See CRIE 2026-11-28. Fix = write `contracts/haven/v1` schema, regenerate both sides | Haven + Mailr | Mailr "Ask Haven" against real Haven |
+| C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 | C4 | Where agent loops run for app assistants (deferred 2026-11-29, not blocking now) | Mailr runs its own tool loop (`MailAssistant`, class smart, own tools). Architecture: agents run on Pi-Host. Keep app-local loops for app-local tools, or move to Pi-Host | Product | Mailr, Shot |
 | P14 | One Apple Team ID + one app group for all Slyy apps | Needed for socket path and signature check. Same fix as Haven CRIE C1 (decide by signing identifier, U-C5) | Product | Haven identity check |
 | U-C2 | RACP producer | ADR 0002 has TypeBox in slyy-desktop as source; server moves to slyyd. Proposed: JSON Schema authored here, TypeBox generated | Slyyd team / Desktop | Generators (B1) |

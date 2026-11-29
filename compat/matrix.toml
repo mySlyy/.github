@@ -10,7 +10,7 @@ source = "mySlyy/slyy-desktop@527bbfb (branch slyy-desktop-main), packages/share
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
-sha256 = ""            # not written yet (C3)
+sha256 = "e59da489a13102c6abecc70c35bd124fbd6bef68ed709bd2bedf8f33e91edbeb"
 source = "authored here"
 
 # role: server | client

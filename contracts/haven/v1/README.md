@@ -1,33 +1,19 @@
 # haven.v1
 
-Schema to be written here (`haven.schema.json`). Until then this file records the two implementations and where they disagree, as of 2026-11-28.
+Schema: `haven.schema.json` (JSON Schema 2020-12; methods, notifications, errors and transport in its `x-` keys). Written 2026-11-29 from havend `main@369afcb` (U-A1, closes the design part of C3).
 
-## Methods
+## Choices made while writing it
 
-| Method | Who may call | havend (slyy-haven `main`) | Mailr `HavenClient` (0.6.1) |
-| --- | --- | --- | --- |
-| `haven/initialize` | any app | yes | yes |
-| `models/list` | any app | yes | yes |
-| `grants/request` | any app | yes; required before `chat/stream` | **never called** → `GRANT_DENIED` |
-| `grants/list` | any app / Haven | yes | no |
-| `grants/decide`, `grants/revoke`, `config/get`, `config/set` | Haven only | yes | no |
-| `chat/stream` | granted apps | grant check, then `SLYYD_UNAVAILABLE` until phase 3 | yes; expects `{streamId}`, tools in params |
-| `chat/cancel` | granted apps | param `id` | param `streamId` |
-| `sources/list`, `tools/list`, `tools/call` | - | **not in haven.v1** (moved to Slyyd) | called |
-
-Notifications: `grants/decided {request_id, allowed}`, `chat/delta`.
-Errors: -32001 `PROTOCOL_MISMATCH`, -32002 `NOT_INITIALIZED`, -32003 `GRANT_DENIED`, -32004 `FORBIDDEN`, -32005 `BUDGET_EXCEEDED` (reserved), -32006 `PROVIDER_ERROR` (reserved), -32007 `SLYYD_UNAVAILABLE`.
-
-## Socket
-
-| | havend | Mailr |
+| Question | Decision | Who changes |
 | --- | --- | --- |
-| macOS path | `~/Library/Group Containers/<TeamID>.ai.slyy/haven.sock` | same |
-| Linux path | `$XDG_RUNTIME_DIR/slyy-haven.sock` | - |
-| Override env var | `HAVEN_SOCKET` | `SLYY_HAVEN_SOCKET` |
+| Field case | snake_case everywhere (`request_id`, `stream_id`, `signature_verified`), as havend already does | Mailr (`streamId`, `toolCalls`) |
+| Stream id | `stream_id` in `chat/stream` result, `chat/cancel` params, `chat/delta` | havend (`chat/cancel` not built), Mailr |
+| `chat/delta` | `{stream_id, text?, finish?: stop|length|cancelled|error, error?: {code, message}}`; exactly one delta carries `finish` | havend (phase 3), Mailr |
+| Socket override env var | `HAVEN_SOCKET` (havend's) | Mailr (`SLYY_HAVEN_SOCKET`) |
+| Tools (`sources/list`, `tools/list`, `tools/call`, `toolCalls`) | Not in v1: C4 deferred. Added as a minor version (`haven.v1.1`) once C4 is decided | Mailr stops calling them |
+| Grants | App calls `grants/request` before `chat/stream`; waits for `grants/decided` when `pending` | Mailr (never calls it today) |
+| `chat/stream`, `chat/cancel`, `chat/delta` | In the contract now, status "phase 3": havend answers `SLYYD_UNAVAILABLE` until Haven reaches Slyyd | havend |
 
-## To decide while writing the schema
+## Versioning
 
-- Do apps get tool access through Haven (Mailr's assistant needs mail tools)? Tie to C4.
-- Stream id field name (`id` vs `streamId`) and `chat/delta` shape (`text`, `toolCalls`, `finish`).
-- One env var name for the socket override.
+`haven/initialize` accepts `haven.v1` and `haven.v1.<minor>`. Additions keep v1; unknown enum values decode to unknown. Breaking change → `v2/` (ADR 0002).
