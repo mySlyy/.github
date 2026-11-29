@@ -15,6 +15,8 @@ Source of truth: git (ADR 0001). claude.ai pages are drafting canvases; a design
 | `docs/components.md` | Every repo: role, artefact, version, docs location | Architecture |
 | `docs/glossary.md` | One name per thing | Architecture |
 | `docs/CRIE/` | Conflict / redundancy / integration reviews | Architecture |
+| `docs/unification/` | Plan to unify Mailr, Desktop, Slyyd, Haven (phase A architecture, phase B code) | Architecture |
+| `docs/handoffs/` | Per-repo state handed to the unified session; removed after phase B | Architecture |
 | `contracts/` | Wire contracts shared by apps and DART: RACP v1, haven.v1 | Protocol owners (see `contracts/README.md`) |
 | `compat/matrix.toml` | Which component version speaks which contract version | Release owners |
 | `specs/` | Cross-cutting specs, numbered `NNN_title.md` | Architecture |

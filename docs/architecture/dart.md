@@ -59,6 +59,16 @@ Open: orchestrator choice, tied to the RC4 admin-plane decision (A3).
 
 Proposed targets: first token < 1.5 s p95 warm, < 2.5 s from suspended. Metrics only (no content) into RC4's Prometheus.
 
+## Option: inbox (letterbox) for async work
+
+Proposed, open as A8. Sources never call the agent; they write a row.
+
+- Triggers: webhook (handler writes a row, 200 OK), timer (scheduler), human (approval answer), run (subagent done → checkpoint). All land in one inbox per DART: SQLite table in Slyyd, dedupe on source id.
+- Worker: Pi-Host, started by Slyyd as dispatcher (up to N runs). A run ends in send, quiet or defer.
+- Waking without a client: event stored first outside the DART (org VM, e.g. NATS JetStream `dart.<id>.inbox`), then org VM asks the operator to ensure the DART runs; Slyyd pulls over mTLS, acks after commit. Before suspend Slyyd registers its next timer (`wakeAt`) with the operator.
+- Fixes today's gap: desktop schedules run only while the app is open.
+- Fits: helpdesk triage, AP invoices, onboarding mails, mail assistant, migration checks. Not live chat.
+
 ## Haven's view of the DART
 
 - Haven reaches only the edge router on 443; RACP v1 over WSS.

@@ -1,7 +1,7 @@
 # Compatibility matrix: which component version speaks which contract version.
 # Update the row in the same PR / release that changes a component's contract use.
 # Checked by scripts/check_contracts.py (paths exist, hashes match).
-# As of 2026-11-28.
+# As of 2026-11-29.
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
@@ -36,6 +36,13 @@ uses = [
   { contract = "haven-v1", role = "client", note = "ADR 0003" },
 ]
 
+[components.slyyd]
+repo = "mySlyy/slyyd"
+version = "unreleased"   # repo empty; code in slyy-desktop host-core gateway mode (ADR 0004 proposed)
+uses = [
+  { contract = "racp-v1", role = "server", note = "after seeding from host-core (B3)" },
+]
+
 [components.slyy-haven]
 repo = "mySlyy/slyy-haven"
 version = "0.1.0"      # untagged
@@ -46,14 +53,14 @@ uses = [
 
 [components.slyy-mailr]
 repo = "mySlyy/slyy-mailr"
-version = "0.6.1"
+version = "0.11.9"   # tag v0.11.9 missing, latest tag v0.11.8
 uses = [
-  { contract = "haven-v1", role = "client", note = "hand-written HavenClient; incompatible with havend today (C3)" },
+  { contract = "haven-v1", role = "client", note = "hand-written HavenClient, unchanged since 0.6.1; incompatible with havend today (C3)" },
 ]
 
 [components.shot]
 repo = "mySlyy/shot"
-version = "2.5.0"
+version = "2.6.1"
 uses = [
   { contract = "haven-v1", role = "client", note = "planned (Haven phase 4)" },
 ]

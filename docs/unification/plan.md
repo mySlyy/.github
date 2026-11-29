@@ -1,0 +1,56 @@
+# Unification plan: Mailr, Desktop, Slyyd, Haven
+
+As of 2026-11-29. Phase A harmonises architecture (decisions, contracts), phase B harmonises code. Repos stay separate; one cloud session works across them, starting from this file.
+Out of scope: Shot (joins later as a haven.v1 client), slyy-mo (follows ADR 0003 on its own track).
+
+Handoffs: [Mailr](../handoffs/slyy_mailr.md) · [Haven](../handoffs/slyy_haven.md) · [Desktop](../handoffs/slyy_desktop.md) · [Slyyd](../handoffs/slyyd.md). Cross-repo review: [CRIE 2026-11-29](../CRIE/2026-11-29_unification.md).
+
+## Target
+
+```mermaid
+flowchart LR
+  M[Mailr<br/>Swift] -->|haven.v1| H[Haven<br/>havend, Rust]
+  D[Desktop<br/>Electron] -->|haven.v1, opaque RACP| H
+  H -->|RACP v1, WSS 443| G
+  subgraph DART
+    G[Slyyd<br/>Rust, mySlyy/slyyd] --> P[Pi-Host]
+  end
+  P --> LLM[(LLM)]
+```
+
+First end-to-end milestone: **one "Ask Haven" request from Mailr answered via Haven → Slyyd → Pi-Host**. Every item below is ordered towards it.
+
+## Phase A: architecture (hub PRs, no product code)
+
+| ID | Item | Closes | Repos touched | Gate for |
+| --- | --- | --- | --- | --- |
+| U-A1 | Write `contracts/haven/v1/haven.schema.json` from havend's methods; settle `id` vs `streamId`, `chat/delta` shape, one socket env var | C3 | hub | B1 |
+| U-A2 | Decide where app-assistant loops run (Mailr `MailAssistant`); decides whether haven.v1 carries app-side tools | C4 | hub | U-A1 final |
+| U-A3 | ADR 0004: Slyyd in `mySlyy/slyyd`, extracted from host-core with history; visibility; host-core split; where Pi-Host lives | U-C1, U-C3, C5 (partly) | hub | B3 |
+| U-A4 | Haven ↔ Slyyd link: endpoint (P5), device credential (P2), binding (P6), URL + trust (P7), app identity (P14 + Haven CRIE C1) | P2, P5, P6, P7, P14 | hub | B4 |
+| U-A5 | RACP one-shot streamed completion (P4) as `specs/001` | P4 | hub | B4 |
+| U-A6 | RACP authoring moves from desktop TypeBox to JSON Schema in the hub; TypeBox becomes generated | U-C2 (amends ADR 0002) | hub | B1 |
+| U-A7 | Desktop branches: name released vs gateway build | C5 | hub, desktop | B3 |
+
+Order: U-A1 + U-A2 together, U-A3 + U-A7 together, then U-A4 + U-A5, U-A6 any time before B1.
+
+## Phase B: code (one PR per repo per item)
+
+| ID | Item | Repos | Needs |
+| --- | --- | --- | --- |
+| B0 | Repo-local fixes with no cross-repo effect: Haven CRIE top 5; Mailr tag 0.11.9 + stale branch | haven, mailr | - |
+| B1 | Generators from hub schemas: haven.v1 → Rust (havend) + Swift HavenKit; RACP → Rust, TS, Swift. CI checks vendored hash against `compat/matrix.toml` | hub, haven, mailr, desktop | U-A1, U-A6 |
+| B2 | Mailr: replace `HavenClient` with HavenKit; `grants/request` flow; assistant per U-A2 | mailr | B1, U-A2 |
+| B3 | Seed `slyyd` from host-core (filter-repo), gateway mode + RACP server; desktop keeps local-only build | slyyd, desktop | U-A3, U-A7 |
+| B4 | Haven phase 3: RACP client over WSS to Slyyd; P4 operation in Slyyd | haven, slyyd | U-A4, U-A5, B3 |
+| B5 | Shared CI: reusable macOS sign + notarize, release publish, size gate (from `slyy-analytics` + Haven `size-check.sh`) | hub, haven, mailr, desktop | - |
+| B6 | Desktop gateway build through Haven (opaque pass-through) | desktop, haven | B4 |
+
+B0 and B5 can start at once, in parallel with phase A.
+
+## Rules for the unified session
+
+- Hub first: a cross-repo change is a hub PR (ADR / contract) before any program PR (ADR 0001, 0002).
+- One PR per repo per item; link the U- / B- ID in the PR title.
+- Repo-level CRIE results go to `<repo>/docs/CRIE/`; cross-repo results to `docs/CRIE/` here.
+- Update the handoff file of a repo when its row in this plan changes state; delete the handoffs once phase B is done.

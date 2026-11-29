@@ -1,7 +1,7 @@
 # Open design decisions
 
-One register for all repos. Close an ID by merging an ADR that names it. As of 2026-11-28.
-IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` conflicts found in the CRIE review of 2026-11-28.
+One register for all repos. Close an ID by merging an ADR that names it. As of 2026-11-29.
+IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` conflicts found in the CRIE review of 2026-11-28, `U-C` in the unification CRIE of 2026-11-29. Work items U-A / B: `unification/plan.md`.
 
 ## Blocking (decide first)
 
@@ -15,7 +15,10 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P4 | Streamed one-shot completion for Mailr and Shot | RACP has none; `completeOneShot` only in Electron Main. Add a RACP operation | Slyyd team | Mailr / Shot AI via Haven |
 | C3 | haven.v1 wire mismatch between Mailr and havend | See CRIE 2026-11-28. Fix = write `contracts/haven/v1` schema, regenerate both sides | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 | C4 | Where agent loops run for app assistants | Mailr runs its own tool loop (`MailAssistant`, class smart, own tools). Architecture: agents run on Pi-Host. Keep app-local loops for app-local tools, or move to Pi-Host | Product | Mailr, Shot |
-| P14 | One Apple Team ID + one app group for all Slyy apps | Needed for socket path and signature check | Product | Haven identity check |
+| P14 | One Apple Team ID + one app group for all Slyy apps | Needed for socket path and signature check. Same fix as Haven CRIE C1 (decide by signing identifier, U-C5) | Product | Haven identity check |
+| U-C1 | Slyyd repo visibility | `mySlyy/slyyd` created private; host-core is public in slyy-desktop. ADR 0004 (proposed) | Product | Seeding slyyd (B3) |
+| U-C2 | RACP producer | ADR 0002 has TypeBox in slyy-desktop as source; server moves to slyyd. Proposed: JSON Schema authored here, TypeBox generated | Slyyd team / Desktop | Generators (B1) |
+| U-C8 | Where Pi-Host lives | Moves with Slyyd (one DART image) or stays in slyy-desktop `apps/pi-host`. ADR 0004 | Slyyd team | Seeding slyyd (B3) |
 
 ## Other open
 
@@ -42,7 +45,8 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | A5 | Mobile platforms first | iOS, Android, both | Product |
 | A6 | Tool-policy enforcement in Pi-Host | Record the harness exception as a decision | Core |
 | A7 | Latency targets | First token < 1.5 s p95 warm, < 2.5 s suspended | Core |
-| C5 | Two long-lived desktop branches | `main` and `slyy-desktop-main` (4 ahead, carries RACP pairing types). Which is the gateway build branch, which is released? Name them explicitly | Desktop |
+| A8 | Inbox (letterbox) for async work and waking a DART without a client | Proposed in `architecture/dart.md`: one SQLite inbox per DART, Pi-Host dispatcher, org VM stores events and asks the operator to wake; depends on A4 | Core / Platform |
+| C5 | Two long-lived desktop branches | `main` and `slyy-desktop-main` (4 ahead, carries gateway mode `3f767cc` and RACP pairing types). Which is the gateway build branch, which is released? Name them explicitly; becomes moot once gateway code moves to slyyd (ADR 0004) | Desktop |
 
 ## Closed
 
