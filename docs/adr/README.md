@@ -10,3 +10,4 @@ Template: Status (proposed / accepted / superseded by NNNN) · Date · Closes (I
 | 0002 | [Shared wire contracts live in mySlyy/.github/contracts](0002_shared_contracts.md) | accepted |
 | 0003 | [All clients reach the DART only through Haven](0003_all_clients_through_haven.md) | accepted |
 | 0004 | [Slyyd lives in mySlyy/slyyd, extracted from host-core](0004_slyyd_own_repo.md) | accepted |
+| 0005 | [Haven reaches Slyyd with what gateway mode already built](0005_haven_slyyd_link.md) | proposed |

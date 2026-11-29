@@ -27,8 +27,8 @@ First end-to-end milestone: **one "Ask Haven" request from Mailr answered via Ha
 | U-A1 | **Done:** `contracts/haven/v1/haven.schema.json` written from havend; `stream_id`, snake_case, `HAVEN_SOCKET`, no tools in v1 | C3 (design) | hub | B1 |
 | U-A2 | Where app-assistant loops run (Mailr `MailAssistant`): **deferred**, not blocking; haven.v1 v1 ships without tool methods | C4 | hub | - |
 | U-A3 | **Done:** ADR 0004 accepted: slyyd public, seeded from host-core with history, Pi-Host moves with it | U-C1, U-C3, U-C8 | hub | B3 |
-| U-A4 | Haven ↔ Slyyd link: endpoint (P5), device credential (P2), binding (P6), URL + trust (P7), app identity (P14 + Haven CRIE C1) | P2, P5, P6, P7, P14 | hub | B4 |
-| U-A5 | RACP one-shot streamed completion (P4) as `specs/001` | P4 | hub | B4 |
+| U-A4 | Haven ↔ Slyyd link: **proposed in ADR 0005** (reuse gateway-mode pairing + `pdt1.` token in OS keystore, DPoP later, SPKI pin, signing-identifier identity) | P2, P5, P6, P7, P14 | hub | B4 |
+| U-A5 | RACP one-shot streamed completion: **proposed in `specs/001`** (`completion/stream`) | P4 | hub | B4 |
 | U-A6 | RACP authoring moves from desktop TypeBox to JSON Schema in the hub; TypeBox becomes generated | U-C2 (amends ADR 0002) | hub | B1 |
 | U-A7 | **Done:** `slyy-desktop-main` merged into `main` (desktop PR #7) | C5 | hub, desktop | B3 |
 
