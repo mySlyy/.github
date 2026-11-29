@@ -12,7 +12,8 @@
       "override_env": "HAVEN_SOCKET"
     },
     "first_call": "haven/initialize; every other method before it fails with NOT_INITIALIZED",
-    "identity": "From the socket peer (uid, pid, code signature), never from params"
+    "identity": "From the socket peer (uid, pid, code signature), never from params",
+    "consent_display": "Consent UI shows peer.app (verified) and signature_verified; the self-declared name is secondary"
   },
   "x-methods": {
     "haven/initialize": {
@@ -216,7 +217,8 @@
             "name": {
               "type": "string",
               "maxLength": 64,
-              "description": "Display only (consent sheet). Identity is the socket peer, never this."
+              "description": "Display only. No control or format (bidi) characters. Identity is the socket peer, never this: the consent sheet shows the verified app key and signature_verified next to it.",
+              "pattern": "^[^\\p{Cc}\\p{Cf}]{1,64}$"
             },
             "version": {
               "type": "string"
