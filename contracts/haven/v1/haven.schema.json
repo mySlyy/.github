@@ -2,17 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mySlyy/.github/contracts/haven/v1/haven.schema.json",
   "title": "haven.v1",
-  "description": "App <-> Slyy Haven. JSON-RPC 2.0, one JSON object per line (NDJSON), max 8 MiB per line, local socket mode 0600. Field names snake_case. Authored here (ADR 0002); havend and HavenKit are generated from it.",
+  "description": "App <-> Slyy Haven. JSON-RPC 2.0, one JSON object per line (NDJSON), max 8 MiB per line, local socket mode 0600. Field names snake_case. Authored here (ADR 0002); havend and HavenKit are generated from it. Statuses: implemented = in havend main@369afcb; phase 3 = needs Haven->Slyyd link (B4); phase 4 = Desktop pass-through (B6).",
   "x-transport": {
     "framing": "ndjson",
     "max_message_bytes": 8388608,
     "socket": {
       "macos": "~/Library/Group Containers/<TeamID>.ai.slyy/haven.sock",
       "linux": "$XDG_RUNTIME_DIR/slyy-haven.sock",
-      "override_env": "HAVEN_SOCKET"
+      "override_env": "HAVEN_SOCKET",
+      "windows": "\\\\.\\pipe\\slyy-haven (planned, P18: pipe ACL + Authenticode peer check)"
     },
     "first_call": "haven/initialize; every other method before it fails with NOT_INITIALIZED",
-    "identity": "From the socket peer (uid, pid, code signature), never from params",
+    "identity": "From the socket peer (uid, pid; macOS audit token -> code-signing identifier under the Slyy Team ID, P14), never from params. 'Haven only' methods require the peer to be Haven's own signed UI/CLI.",
     "consent_display": "Consent UI shows peer.app (verified) and signature_verified; the self-declared name is secondary"
   },
   "x-methods": {
@@ -71,7 +72,7 @@
       "result": {
         "saved": true
       },
-      "status": "implemented"
+      "status": "implemented; dev override once link/pair exists"
     },
     "chat/stream": {
       "caller": "granted app",
@@ -92,6 +93,57 @@
         "cancelled": "boolean"
       },
       "status": "phase 3 (not in havend yet)"
+    },
+    "link/pair": {
+      "caller": "haven",
+      "params": "LinkPairParams",
+      "result": "LinkStatus",
+      "status": "phase 3 (ADR 0005 proposed)",
+      "errors": [
+        "INVALID_PARAMS (bad or expired code)",
+        "SLYYD_UNAVAILABLE",
+        "PAIRING_REJECTED"
+      ]
+    },
+    "link/status": {
+      "caller": "app | haven",
+      "params": null,
+      "result": "LinkStatus",
+      "status": "phase 3 (ADR 0005 proposed)"
+    },
+    "link/unpair": {
+      "caller": "haven",
+      "params": null,
+      "result": {
+        "unpaired": "boolean"
+      },
+      "status": "phase 3 (ADR 0005 proposed)"
+    },
+    "agent/open": {
+      "caller": "granted app (agent=true)",
+      "params": "AgentOpenParams",
+      "result": "AgentOpenResult",
+      "status": "phase 4 (B6)",
+      "errors": [
+        "GRANT_DENIED",
+        "SLYYD_UNAVAILABLE"
+      ]
+    },
+    "agent/send": {
+      "caller": "granted app (agent=true)",
+      "params": "AgentFrame",
+      "result": {
+        "sent": true
+      },
+      "status": "phase 4 (B6)"
+    },
+    "agent/close": {
+      "caller": "granted app (agent=true)",
+      "params": "AgentCloseParams",
+      "result": {
+        "closed": "boolean"
+      },
+      "status": "phase 4 (B6)"
     }
   },
   "x-notifications": {
@@ -103,6 +155,21 @@
     "chat/delta": {
       "to": "the app that started the stream",
       "params": "ChatDeltaParams",
+      "status": "phase 3"
+    },
+    "agent/frame": {
+      "to": "the app that opened the channel",
+      "params": "AgentFrame",
+      "status": "phase 4 (B6)"
+    },
+    "agent/closed": {
+      "to": "the app that opened the channel",
+      "params": "AgentClosedParams",
+      "status": "phase 4 (B6)"
+    },
+    "link/changed": {
+      "to": "every initialized peer",
+      "params": "LinkStatus",
       "status": "phase 3"
     }
   },
@@ -118,7 +185,8 @@
     "FORBIDDEN": -32004,
     "BUDGET_EXCEEDED": -32005,
     "PROVIDER_ERROR": -32006,
-    "SLYYD_UNAVAILABLE": -32007
+    "SLYYD_UNAVAILABLE": -32007,
+    "PAIRING_REJECTED": -32008
   },
   "$defs": {
     "ModelClass": {
@@ -166,7 +234,29 @@
       },
       "required": [],
       "additionalProperties": false,
-      "description": "At least one class or agent=true. Duplicates dropped."
+      "description": "At least one class or agent=true. Duplicates dropped.",
+      "anyOf": [
+        {
+          "required": [
+            "classes"
+          ],
+          "properties": {
+            "classes": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "agent"
+          ],
+          "properties": {
+            "agent": {
+              "const": true
+            }
+          }
+        }
+      ]
     },
     "ChatMessage": {
       "type": "object",
@@ -196,6 +286,9 @@
         },
         "message": {
           "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/ErrorData"
         }
       },
       "required": [
@@ -275,7 +368,8 @@
         "capabilities": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "description": "Known: grants, models, chat (phase 3), link (phase 3), agent (phase 4). Unknown values ignored."
           }
         },
         "grants": {
@@ -491,7 +585,8 @@
       "required": [
         "slyyd"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Developer override of the DART endpoint. Normal path: link/pair sets it from the pairing code (ADR 0005, P7)."
     },
     "ChatStreamParams": {
       "type": "object",
@@ -583,7 +678,192 @@
         "stream_id"
       ],
       "additionalProperties": false,
-      "description": "Zero or more deltas with text, then exactly one with finish. error only with finish=error."
+      "description": "Zero or more deltas with text, then exactly one with finish. error only with finish=error.",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "error"
+            ]
+          },
+          "then": {
+            "required": [
+              "finish"
+            ],
+            "properties": {
+              "finish": {
+                "const": "error"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ErrorData": {
+      "type": "object",
+      "description": "Optional error.data. PROTOCOL_MISMATCH -> required; GRANT_DENIED -> hint, retry_after; SLYYD_UNAVAILABLE -> configured.",
+      "properties": {
+        "required": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "retry_after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix seconds when a new grants/request is accepted (24 h deny cooldown)"
+        },
+        "configured": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "LinkPairParams": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "QR payload {\"slyy\":1,\"url\",\"token\":\"ppt1.…\",\"exp\",\"spki\"} as text, or the ppt1. code alone when url is set"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^wss://",
+          "description": "Only when code is a bare ppt1. token"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "LinkStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "unpaired",
+            "paired",
+            "connecting",
+            "connected",
+            "revoked"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "wss://<dart-host>/v1/racp/ws"
+        },
+        "device_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spki_pinned": {
+          "type": "boolean"
+        },
+        "racp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "RACP version negotiated, e.g. racp.v1"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "Never contains the device token (ground rule 11 as amended by ADR 0005)."
+    },
+    "AgentOpenParams": {
+      "type": "object",
+      "properties": {
+        "subprotocol": {
+          "const": "pi-racp.v1.jsonrpc"
+        }
+      },
+      "required": [
+        "subprotocol"
+      ],
+      "additionalProperties": false
+    },
+    "AgentOpenResult": {
+      "type": "object",
+      "properties": {
+        "channel_id": {
+          "type": "string"
+        },
+        "racp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel_id",
+        "racp"
+      ],
+      "additionalProperties": false
+    },
+    "AgentFrame": {
+      "type": "object",
+      "properties": {
+        "channel_id": {
+          "type": "string"
+        },
+        "frame": {
+          "type": "string",
+          "maxLength": 1048576,
+          "description": "One RACP JSON-RPC text frame, opaque to Haven (not parsed beyond size). Auth frames are refused: Haven adds its own device credential."
+        }
+      },
+      "required": [
+        "channel_id",
+        "frame"
+      ],
+      "additionalProperties": false
+    },
+    "AgentCloseParams": {
+      "type": "object",
+      "properties": {
+        "channel_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel_id"
+      ],
+      "additionalProperties": false
+    },
+    "AgentClosedParams": {
+      "type": "object",
+      "properties": {
+        "channel_id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer",
+          "description": "WebSocket close code from Slyyd, e.g. 4401 revoked"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel_id",
+        "code"
+      ],
+      "additionalProperties": false
     }
+  },
+  "x-errors-data": {
+    "PROTOCOL_MISMATCH": "{required: 'haven.v1'}",
+    "GRANT_DENIED": "{hint, retry_after?}",
+    "SLYYD_UNAVAILABLE": "{configured}"
   }
 }
