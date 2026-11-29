@@ -9,4 +9,4 @@ Template: Status (proposed / accepted / superseded by NNNN) · Date · Closes (I
 | 0001 | [Architecture lives in mySlyy/.github, git is canonical](0001_architecture_home.md) | accepted |
 | 0002 | [Shared wire contracts live in mySlyy/.github/contracts](0002_shared_contracts.md) | accepted |
 | 0003 | [All clients reach the DART only through Haven](0003_all_clients_through_haven.md) | accepted |
-| 0004 | [Slyyd lives in mySlyy/slyyd, extracted from host-core](0004_slyyd_own_repo.md) | proposed |
+| 0004 | [Slyyd lives in mySlyy/slyyd, extracted from host-core](0004_slyyd_own_repo.md) | accepted |

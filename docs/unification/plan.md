@@ -25,14 +25,14 @@ First end-to-end milestone: **one "Ask Haven" request from Mailr answered via Ha
 | ID | Item | Closes | Repos touched | Gate for |
 | --- | --- | --- | --- | --- |
 | U-A1 | Write `contracts/haven/v1/haven.schema.json` from havend's methods; settle `id` vs `streamId`, `chat/delta` shape, one socket env var | C3 | hub | B1 |
-| U-A2 | Decide where app-assistant loops run (Mailr `MailAssistant`); decides whether haven.v1 carries app-side tools | C4 | hub | U-A1 final |
-| U-A3 | ADR 0004: Slyyd in `mySlyy/slyyd`, extracted from host-core with history; visibility; host-core split; where Pi-Host lives | U-C1, U-C3, C5 (partly) | hub | B3 |
+| U-A2 | Where app-assistant loops run (Mailr `MailAssistant`): **deferred**, not blocking; haven.v1 v1 ships without tool methods | C4 | hub | - |
+| U-A3 | **Done:** ADR 0004 accepted: slyyd public, seeded from host-core with history, Pi-Host moves with it | U-C1, U-C3, U-C8 | hub | B3 |
 | U-A4 | Haven ↔ Slyyd link: endpoint (P5), device credential (P2), binding (P6), URL + trust (P7), app identity (P14 + Haven CRIE C1) | P2, P5, P6, P7, P14 | hub | B4 |
 | U-A5 | RACP one-shot streamed completion (P4) as `specs/001` | P4 | hub | B4 |
 | U-A6 | RACP authoring moves from desktop TypeBox to JSON Schema in the hub; TypeBox becomes generated | U-C2 (amends ADR 0002) | hub | B1 |
-| U-A7 | Desktop branches: name released vs gateway build | C5 | hub, desktop | B3 |
+| U-A7 | **Done:** `slyy-desktop-main` merged into `main` (desktop PR #7) | C5 | hub, desktop | B3 |
 
-Order: U-A1 + U-A2 together, U-A3 + U-A7 together, then U-A4 + U-A5, U-A6 any time before B1.
+Order: U-A1 next, then U-A4 + U-A5, U-A6 any time before B1.
 
 ## Phase B: code (one PR per repo per item)
 

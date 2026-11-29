@@ -38,7 +38,7 @@ uses = [
 
 [components.slyyd]
 repo = "mySlyy/slyyd"
-version = "unreleased"   # repo empty; code in slyy-desktop host-core gateway mode (ADR 0004 proposed)
+version = "unreleased"   # repo empty, public; code in slyy-desktop host-core gateway mode (ADR 0004)
 uses = [
   { contract = "racp-v1", role = "server", note = "after seeding from host-core (B3)" },
 ]
