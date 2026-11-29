@@ -1,0 +1,28 @@
+# RACP v1
+
+Remote Agent Control Protocol: Haven, the desktop gateway build and slyy-mo ↔ Slyyd. Source: `racp.schema.json` here (ADR 0006). Prose semantics: slyy-desktop `docs/spec/03-runtime/19-remote-agent-control-protocol.md`; the schema cites its sections.
+
+## Layout
+
+| Key | Holds |
+| --- | --- |
+| `x-transport` | WSS endpoint, subprotocol `pi-racp.v1.jsonrpc`, framing, bearer `pdt1.` / `ppt1.`, `params.context`, close code 4401 |
+| `x-roles` | viewer, controller, approver, owner; additive rules |
+| `x-methods` | 49 operations: role, profile (`v1` or `remote-host (v1.1)`), mutation, params / result (`$defs` name, `[]` = array), spec section |
+| `x-server-requests` | `approval/request`, `input/request`, `tool/execute` |
+| `x-notifications` | `session/event`, `events/closed`, `notifications/initialized` |
+| `x-errors` | string codes in `error.data` (`RemoteError`), retriable flag, numeric `error.code` mapping |
+| `$defs` | 26 types, unchanged from the TypeBox bundle at slyy-desktop `main@d43bcfb` |
+
+## Rules
+
+- camelCase fields (haven.v1 is snake_case; Haven translates).
+- Mutations need `context.idempotencyKey`.
+- Unknown enum values decode to `unknown`; same major stays compatible.
+- Not typed yet: params / result of most operations (`spec` pointer only). Add them here per operation, additively.
+- Not in the schema: logic (role check, permission ceiling, cursor format `<epoch>:<sequence>`, local event mapping). It stays in the server and client libraries.
+
+## Known gaps vs spec 19
+
+- `METHOD_NOT_FOUND` and `TOOL_FAILED` are in code and here, missing in the spec §13 table.
+- Spec 001 `completion/stream` (proposed) is not in v1 yet.

@@ -16,7 +16,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 | C4 | Where agent loops run for app assistants (deferred 2026-11-29, not blocking now) | Mailr runs its own tool loop (`MailAssistant`, class smart, own tools). Architecture: agents run on Pi-Host. Keep app-local loops for app-local tools, or move to Pi-Host | Product | Mailr, Shot |
 | P14 | One Apple Team ID + one app group for all Slyy apps | Needed for socket path and signature check. Same fix as Haven CRIE C1 (decide by signing identifier, U-C5) | Product | Haven identity check |
-| U-C2 | RACP producer | ADR 0002 has TypeBox in slyy-desktop as source; server moves to slyyd. Proposed: JSON Schema authored here, TypeBox generated | Slyyd team / Desktop | Generators (B1) |
 
 ## Other open
 
@@ -52,5 +51,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P1 / C1 | Desktop reaches the DART through Haven | 0003 |
 | C2 | Mobile reaches the DART through Haven (HavenKit) | 0003 |
 | U-C1, U-C3, U-C8, C5 | Slyyd in mySlyy/slyyd (public), Pi-Host moves with it, one desktop branch | 0004 |
+| U-C2 | RACP authored here as JSON Schema; TypeBox generated | 0006 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.

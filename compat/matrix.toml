@@ -5,8 +5,8 @@
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
-sha256 = "d0bf6220027648fb2c987592119a5fb2ea64ce5743bcc1b4a49755fad2d32ba9"
-source = "mySlyy/slyy-desktop@527bbfb (branch slyy-desktop-main), packages/shared/fixtures/racp.schema.json"
+sha256 = "253a7fc0a15760c6a4342f3b3634b5439499d3ded6300851566d9bf91ca0bdff"
+source = "authored here (ADR 0006); $defs unchanged from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...)"
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
@@ -18,7 +18,7 @@ source = "authored here"
 repo = "mySlyy/slyy-desktop"
 version = "0.23.0-beta.2"
 uses = [
-  { contract = "racp-v1", role = "server", note = "apps/pi-host; main fixture lacks pairing types (22 of 26 definitions), slyy-desktop-main matches" },
+  { contract = "racp-v1", role = "server", note = "apps/pi-host; fixture d0bf6220... = this contract's $defs in the pre-ADR-0006 flat layout; TypeBox generated from here in B1" },
   { contract = "racp-v1", role = "client", note = "gateway desktop build, through Haven pass-through (ADR 0003)" },
 ]
 
@@ -26,7 +26,7 @@ uses = [
 repo = "mySlyy/slyy-mo"
 version = "unreleased"
 uses = [
-  { contract = "racp-v1", role = "client", vendored = "contract/racp.schema.json", sha256 = "d0bf6220027648fb2c987592119a5fb2ea64ce5743bcc1b4a49755fad2d32ba9", note = "direct today; moves into HavenKit (ADR 0003)" },
+  { contract = "racp-v1", role = "client", vendored = "contract/racp.schema.json", note = "vendored d0bf6220... = pre-ADR-0006 flat layout, same $defs; re-vendor and pin in B1. Direct today; moves into HavenKit (ADR 0003)" },
 ]
 
 [components.slyy-office]
