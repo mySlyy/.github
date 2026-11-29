@@ -5,7 +5,7 @@
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
-sha256 = "253a7fc0a15760c6a4342f3b3634b5439499d3ded6300851566d9bf91ca0bdff"
+sha256 = "b41deab3e900373794ad1236c9afbd4ff8deda6c4da28293c1b3341e7eec7b51"
 source = "authored here (ADR 0006); $defs unchanged from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...)"
 
 [contracts.haven-v1]

@@ -21,6 +21,7 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 
 | ID | Decision | Options / note | Owner |
 | --- | --- | --- | --- |
+| U-C9 | Terminals for non-owner devices | RACP lets `controller` open a pty on the Host if Host policy allows (security §4.1); Haven and phones pair as controller + approver (ADR 0005). Proposed: Slyyd default deny for non-owners, owner opts in per device | Slyyd team / security |
 | P8 | Where usage is metered | Slyyd meters per app ID that Haven passes | Slyyd team |
 | P9 | Budgets per app | In Slyyd, or none | Product |
 | P10 | Audit of grant decisions | Haven consent / revoke events to AUD VM | Security / compliance |

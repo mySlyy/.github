@@ -28,7 +28,7 @@
       "approver",
       "owner"
     ],
-    "rules": "Additive. owner implies all; controller and approver each imply viewer; approver does not imply controller and vice versa. authenticated = any valid credential.",
+    "rules": "Additive. owner implies all; controller and approver each imply viewer; approver does not imply controller and vice versa. authenticated = any valid credential. A method's role is the minimum; the Host still checks tenant, project, session state, policy and the permission ceiling (security §4.1).",
     "spec": "§6"
   },
   "x-methods": {
@@ -259,22 +259,26 @@
     "terminal/open": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
-      "mutation": true
+      "mutation": true,
+      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
     },
     "terminal/input": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
-      "mutation": true
+      "mutation": true,
+      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
     },
     "terminal/resize": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
-      "mutation": true
+      "mutation": true,
+      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
     },
     "terminal/close": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
-      "mutation": true
+      "mutation": true,
+      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
     },
     "connection/pair": {
       "role": "authenticated",
