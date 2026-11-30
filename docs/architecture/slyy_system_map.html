@@ -700,8 +700,8 @@ sequenceDiagram
           <li><b>U-A1</b> haven.v1 schema. <span class="pill done">done</span> on main; completed with <code>link/*</code>, <code>agent/*</code>.</li>
           <li><b>U-A2</b> Assistant loops (C4). <span class="pill prop">deferred</span></li>
           <li><b>U-A3</b> ADR 0004 Slyyd own repo. <span class="pill done">accepted</span></li>
-          <li><b>U-A4</b> ADR 0005 Haven ↔ Slyyd link. <span class="pill prop">proposed</span> <a href="#decide-now">decide below</a></li>
-          <li><b>U-A5</b> specs/001 one-shot completion. <span class="pill prop">proposed</span> <a href="#decide-now">decide below</a></li>
+          <li><b>U-A4</b> ADR 0005 Haven ↔ Slyyd link. <span class="pill dec">option A, fixes in PR #8</span> <a href="#decide-now">decision aid</a></li>
+          <li><b>U-A5</b> specs/001 one-shot completion. <span class="pill dec">option A, fixes in PR #8</span> <a href="#decide-now">decision aid</a></li>
           <li><b>U-A6</b> RACP authored in hub. <span class="pill done">done</span> ADR 0006, PR #5.</li>
           <li><b>U-C9</b> Terminals owner only, per-device opt-in. <span class="pill done">accepted</span> ADR 0007, PR #6.</li>
           <li><b>U-A7</b> One desktop branch. <span class="pill done">done</span></li>
@@ -722,7 +722,7 @@ sequenceDiagram
     </div>
     <div id="decide-now">
       <div class="sec-head"><h3 id="decide-title">Deciding U-A4 and U-A5: ADR 0005 and spec 001</h3>
-        <p class="lede">Both are proposed. Together they are the last architecture gate before the first milestone. Below: where they sit on the critical path, what each decides, and what to fix before accepting.</p></div>
+        <p class="lede">Option A chosen 30.11: all fixes below are written into ADR 0005, spec 001 and both schemas in hub PR #8; merging it accepts both. Together they are the last architecture gate before the first milestone. Below: where they sit on the critical path, what each decides, and what to fix before accepting.</p></div>
       <figure id="critical-path">
         <div class="scroll-box" id="path-scroll">
           <svg viewBox="0 0 1160 300" role="img" aria-label="Critical path to the first milestone: done items U-A1, U-A6, U-C9 and U-A7 feed two open decisions. ADR 0005 feeds B3 and B4, spec 001 feeds B1 and B3. The code chain B1, B3, B4, B2 ends in Ask Haven answered.">
