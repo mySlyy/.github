@@ -1,6 +1,6 @@
 # Open design decisions
 
-One register for all repos. Close an ID by merging an ADR that names it. As of 2026-11-29.
+One register for all repos. Close an ID by merging an ADR that names it. As of 2026-11-30.
 IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` conflicts found in the CRIE review of 2026-11-28, `U-C` in the unification CRIE of 2026-11-29. Work items U-A / B: `unification/plan.md`.
 
 ## Blocking (decide first)
@@ -21,7 +21,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 
 | ID | Decision | Options / note | Owner |
 | --- | --- | --- | --- |
-| U-C9 | Terminals for non-owner devices | RACP lets `controller` open a pty on the Host if Host policy allows (security §4.1); Haven and phones pair as controller + approver (ADR 0005). Proposed: Slyyd default deny for non-owners, owner opts in per device | Slyyd team / security |
 | P8 | Where usage is metered | Slyyd meters per app ID that Haven passes | Slyyd team |
 | P9 | Budgets per app | In Slyyd, or none | Product |
 | P10 | Audit of grant decisions | Haven consent / revoke events to AUD VM | Security / compliance |
@@ -53,5 +52,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | C2 | Mobile reaches the DART through Haven (HavenKit) | 0003 |
 | U-C1, U-C3, U-C8, C5 | Slyyd in mySlyy/slyyd (public), Pi-Host moves with it, one desktop branch | 0004 |
 | U-C2 | RACP authored here as JSON Schema; TypeBox generated | 0006 |
+| U-C9 | Terminals: owner only; non-owner devices need the `terminal` scope, granted per device by the owner | 0007 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.
