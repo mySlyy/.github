@@ -11,4 +11,4 @@ Numbered `NNN_title.md`, referenced by number in code and docs. Only specs that 
 
 | No | Spec | Status |
 | --- | --- | --- |
-| 001 | [RACP one-shot streamed completion](001_racp_one_shot_completion.md) (P4) | proposed |
+| 001 | [RACP one-shot streamed completion](001_racp_one_shot_completion.md) (P4) | accepted |

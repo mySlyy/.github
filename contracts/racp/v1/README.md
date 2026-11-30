@@ -8,11 +8,11 @@ Remote Agent Control Protocol: Haven, the desktop gateway build and slyy-mo ↔ 
 | --- | --- |
 | `x-transport` | WSS endpoint, subprotocol `pi-racp.v1.jsonrpc`, framing, bearer `pdt1.` / `ppt1.`, `params.context`, close code 4401 |
 | `x-roles` | viewer, controller, approver, owner; additive rules |
-| `x-methods` | 49 operations: role, profile (`v1` or `remote-host (v1.1)`), mutation, params / result (`$defs` name, `[]` = array), spec section |
+| `x-methods` | 51 operations (incl. `completion/stream`, `completion/cancel`, spec 001): role, profile (`v1` or `remote-host (v1.1)`), mutation, params / result (`$defs` name, `[]` = array), spec section |
 | `x-server-requests` | `approval/request`, `input/request`, `tool/execute` |
-| `x-notifications` | `session/event`, `events/closed`, `notifications/initialized` |
+| `x-notifications` | `session/event`, `events/closed`, `notifications/initialized`, `completion/delta` |
 | `x-errors` | string codes in `error.data` (`RemoteError`), retriable flag, numeric `error.code` mapping |
-| `$defs` | 26 types, unchanged from the TypeBox bundle at slyy-desktop `main@d43bcfb` |
+| `$defs` | 26 types unchanged from the TypeBox bundle at slyy-desktop `main@d43bcfb`, plus 6 `Completion*` (spec 001) |
 
 ## Rules
 
@@ -25,4 +25,4 @@ Remote Agent Control Protocol: Haven, the desktop gateway build and slyy-mo ↔ 
 ## Known gaps vs spec 19
 
 - `METHOD_NOT_FOUND` and `TOOL_FAILED` are in code and here, missing in the spec §13 table.
-- Spec 001 `completion/stream` (proposed) is not in v1 yet.
+- Spec 001 `completion/*` is hub-only so far: no prose in spec 19, no code anywhere (B1, B3).

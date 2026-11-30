@@ -98,7 +98,7 @@
       "caller": "haven",
       "params": "LinkPairParams",
       "result": "LinkStatus",
-      "status": "phase 3 (ADR 0005 proposed)",
+      "status": "phase 3 (ADR 0005)",
       "errors": [
         "INVALID_PARAMS (bad or expired code)",
         "SLYYD_UNAVAILABLE",
@@ -109,7 +109,7 @@
       "caller": "app | haven",
       "params": null,
       "result": "LinkStatus",
-      "status": "phase 3 (ADR 0005 proposed)"
+      "status": "phase 3 (ADR 0005)"
     },
     "link/unpair": {
       "caller": "haven",
@@ -117,7 +117,7 @@
       "result": {
         "unpaired": "boolean"
       },
-      "status": "phase 3 (ADR 0005 proposed)"
+      "status": "phase 3 (ADR 0005)"
     },
     "agent/open": {
       "caller": "granted app (agent=true)",
@@ -727,7 +727,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2048,
-          "description": "QR payload {\"slyy\":1,\"url\",\"token\":\"ppt1.…\",\"exp\",\"spki\"} as text, or the ppt1. code alone when url is set"
+          "description": "QR payload {\"slyy\":1,\"url\",\"token\":\"ppt1.…\",\"exp\",\"spki\",\"spki_next\"} as text, or the ppt1. code alone when url is set"
         },
         "url": {
           "type": "string",
@@ -749,8 +749,10 @@
             "paired",
             "connecting",
             "connected",
-            "revoked"
-          ]
+            "revoked",
+            "repair_needed"
+          ],
+          "description": "repair_needed: the DART key matches neither pin (ADR 0005 pin rotation); Haven refuses to connect until paired again"
         },
         "url": {
           "type": [

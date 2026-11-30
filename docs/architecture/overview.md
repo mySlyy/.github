@@ -80,7 +80,7 @@ Decided (ADR 0003): every client (Mobile, Desktop, Mailr, Shot, Slyy Office) rea
 8. Stewards decide, AUD checks. AUD receives events one way and changes nothing.
 9. Tools only narrow downward: org ∩ dept ∩ team ∩ user. A deny anywhere wins. Steward agents never decide tool rights.
 10. Identity never comes from the request. Always from a certificate or a token bound to one.
-11. Haven holds no secrets. Apps never hold provider keys; Slyyd does. (ADR 0005, proposed, narrows this: Haven's only secret is its own device credential.)
+11. Haven holds no provider keys or source credentials; its only secret is its own device credential, in the OS keystore (ADR 0005). Apps never hold provider keys; Slyyd does.
 12. One desktop branch, `main` (C5); the gateway itself is Slyyd in its own repo (ADR 0004).
 13. One conduit: clients reach the DART only through Haven (ADR 0003). Haven talks only to Slyyd; Pi-Host calls the LLMs.
 

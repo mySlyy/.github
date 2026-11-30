@@ -24,3 +24,4 @@ As of 2026-11-29. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): created 
 3. Pi-Host moves with Slyyd (ADR 0004): one DART image; the desktop consumes it as a dependency.
 4. CI: vendored RACP schema checked by hash against `compat/matrix.toml`.
 5. Spec 19 (RACP prose) moves here from slyy-desktop with the seed.
+6. Build what hub decisions add: `completion/stream|cancel` handler in Pi-Host with idempotency, 4 streams per device, metering per `app` (specs/001); SPKI current + next key, key-keeping renewal, rotation notice (ADR 0005); per-device `terminal` scope (ADR 0007).

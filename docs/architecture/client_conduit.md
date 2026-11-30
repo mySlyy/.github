@@ -12,7 +12,7 @@ Component detail (size budget, CLI, build phases) stays in [mySlyy/slyy-haven](h
 | Haven's peer | Slyyd only. Pi-Host is a replaceable component behind Slyyd; Haven never reaches it |
 | Wire to DART | RACP v1 over WSS 443 (`contracts/racp/v1`). host-core's internal RPC never leaves the VM |
 | Wire to apps | haven.v1: JSON-RPC 2.0, one message per line, local socket mode 0600 (`contracts/haven/v1`) |
-| Credentials | Haven stores no secrets. Slyyd holds provider keys and MCP credentials. Mailr holds its own mail passwords and Google / Microsoft OAuth |
+| Credentials | Haven's only secret is its device token, in the OS keystore (ADR 0005). Slyyd holds provider keys and MCP credentials. Mailr holds its own mail passwords and Google / Microsoft OAuth |
 | Model calls | Apps ask for a class (fast, smart, vision, embed); Haven forwards `chat/stream` to Slyyd; Slyyd maps class → model and calls the provider |
 | Agent runs | On Pi-Host in the DART. Desktop (gateway build) is a front end; Haven passes its agent traffic through opaquely, all-or-nothing grant per app |
 | Write confirms | Shown in Slyy Desktop. Mailr's own automation rules stay in Mailr |
@@ -32,14 +32,14 @@ Component detail (size budget, CLI, build phases) stays in [mySlyy/slyy-haven](h
 | E. Network tunnel | WireGuard-style | Any protocol | Far over Haven's 1 MB cap | MBs |
 
 Recommendation C, with Slyyd's certificate pinned. Reverse direction (write confirms, sync control): Haven keeps one outbound authenticated stream open; the VM never dials the device.
-Open: P2 (where the device key lives), P6 (DPoP vs RACP `pdt1.` bearer device tokens paired by QR), P7 (endpoint + cert trust).
+Decided (ADR 0005): v1 uses the RACP `pdt1.` bearer paired by QR, kept in the OS keystore, with SPKI pins (current + next key) from the QR; option C (DPoP) is the v1.x hardening step.
 
 ## Slyyd today (slyy-desktop, 2026-11-28)
 
 - host-core (Rust) owns SQLite, tools, permissions, secrets, plans; runs no agent, calls no model. Agent loop and model calls live in the Node pi sidecar (`packages/agent-runtime`).
 - `apps/pi-host` bundles host-core + sidecar headless and serves RACP (ADR 0284, 0285): sessions, turns, `session/event` streams with cursors, `approval/request|respond`, workspace tools. Auth: bearer device tokens `pdt1.` minted by single-use pairing tokens. Loopback only today (SSH port forward).
-- host-core speaks only stdio JSON-RPC to a trusted parent (ADR 0011, 0205). A network API for Slyyd needs a new ADR (P5).
-- No raw model-completion call on any wire; `completeOneShot` exists only in Electron Main. Mailr and Shot need one (P4).
+- host-core speaks only stdio JSON-RPC to a trusted parent (ADR 0011, 0205). A network API for Slyyd: decided in hub ADR 0004 + 0005 (P5).
+- No raw model-completion call on any wire; `completeOneShot` exists only in Electron Main. Mailr and Shot need one: RACP `completion/stream` (specs/001, accepted 2026-11-30).
 
 ## Flows (v1)
 

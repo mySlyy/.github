@@ -19,7 +19,7 @@ Likelihood × impact, before → after the listed mitigation.
 | Link | Attack | Today | Mitigation | Residual |
 | --- | --- | --- | --- | --- |
 | App ↔ Haven (local socket) | Malicious local process impersonates a Slyy app, or a fake `havend` listens on the socket path | **High**: release builds unsigned, Team ID check off (no `APPLE_TEAM_ID` / signing secrets yet); Mailr uses a different socket env var (C3) | Set signing secrets; one Team ID + app group for all apps (P14); socket in app-group container, mode 0600; apps verify `havend` code signature before sending data | Low |
-| Haven ↔ edge router ↔ Slyyd | TLS interception (corporate proxy, rogue CA), DNS spoofing of the DART host | Medium: conduit not built; cert trust undecided (P7) | TLS passthrough so TLS ends in the DART; pin Slyyd cert or check against key published in the Slyy account (P7); DPoP so a captured token is useless (P2, P6) | Low |
+| Haven ↔ edge router ↔ Slyyd | TLS interception (corporate proxy, rogue CA), DNS spoofing of the DART host | Medium: conduit not built; trust decided (ADR 0005) | TLS passthrough so TLS ends in the DART; SPKI pins (current + next key) from the pairing QR, no fallback on mismatch (ADR 0005); bearer `pdt1.` in OS keystore now, DPoP in v1.x so a captured token is useless | Low (medium for a stolen token until DPoP) |
 | macOS TLS stack in Haven | Downgrade: SecureTransport caps at TLS 1.2 | Medium | Move to Network.framework before release (P13) | Low |
 | Mobile (HavenKit) ↔ edge ↔ Slyyd | Pairing QR holds `ppt1.` token and URL; photographed QR or phishing URL; token copied out of a non-shared Keychain | Medium | Short QR expiry, single use; URL host allowlist (`*.slyy.ai`); one device credential in the app-group Keychain, Secure Enclave-bound (P2, P3, P6); Face ID before approvals | Low |
 | Desktop ↔ Haven ↔ Slyyd | Desktop holds no DART token any more (ADR 0003); risk moves to the Haven socket (row 1) | Medium | Same as row 1; DPoP in Haven (P6) | Low |
@@ -29,4 +29,4 @@ Likelihood × impact, before → after the listed mitigation.
 | Self-update feeds (Haven, apps) | Feed or binary swap | Medium | Signed feed on mySlyy/releases with signer pinning; atomic swap, rollback | Low |
 | Org VM → APNs / FCM | Push content leak | Low | Push carries event ID and fixed title only | Low |
 
-Highest priority now: signing secrets for Haven and apps (row 1), then P7 + P13 before Haven phase 3.
+Highest priority now: signing secrets for Haven and apps (row 1), then P13 and the SPKI pin rotation (ADR 0005) before Haven phase 3.
