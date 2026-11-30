@@ -27,12 +27,12 @@ First end-to-end milestone: **one "Ask Haven" request from Mailr answered via Ha
 | U-A1 | **Done:** `contracts/haven/v1/haven.schema.json` written from havend; `stream_id`, snake_case, `HAVEN_SOCKET`, no tools in v1 | C3 (design) | hub | B1 |
 | U-A2 | Where app-assistant loops run (Mailr `MailAssistant`): **deferred**, not blocking; haven.v1 v1 ships without tool methods | C4 | hub | - |
 | U-A3 | **Done:** ADR 0004 accepted: slyyd public, seeded from host-core with history, Pi-Host moves with it | U-C1, U-C3, U-C8 | hub | B3 |
-| U-A4 | Haven ↔ Slyyd link: **proposed in ADR 0005** (reuse gateway-mode pairing + `pdt1.` token in OS keystore, DPoP later, SPKI pin, signing-identifier identity) | P2, P5, P6, P7, P14 | hub | B4 |
-| U-A5 | RACP one-shot streamed completion: **proposed in `specs/001`** (`completion/stream`) | P4 | hub | B4 |
+| U-A4 | Haven ↔ Slyyd link: **Done:** ADR 0005 accepted 2026-11-30 (reuse gateway-mode pairing + `pdt1.` token in OS keystore, DPoP later, SPKI pin, signing-identifier identity) | P2, P5, P6, P7, P14 | hub | B4 |
+| U-A5 | RACP one-shot streamed completion: **Done:** `specs/001` accepted, in `contracts/racp/v1` (`completion/stream`) | P4 | hub | B4 |
 | U-A6 | **Done:** ADR 0006; `contracts/racp/v1` is the source (catalog, roles, errors added; `$defs` unchanged), TypeBox generated in B1 | U-C2 (amends ADR 0002) | hub | B1 |
 | U-A7 | **Done:** `slyy-desktop-main` merged into `main` (desktop PR #7) | C5 | hub, desktop | B3 |
 
-Order: U-A4 + U-A5 next. B1 is unblocked (U-A1, U-A6 done).
+Order: phase A done except U-A2 (C4, deferred). Next B1 → B3 → B4 → B2 (first milestone).
 
 ## Phase B: code (one PR per repo per item)
 

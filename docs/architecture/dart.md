@@ -72,5 +72,5 @@ Proposed, open as A8. Sources never call the agent; they write a row.
 ## Haven's view of the DART
 
 - Haven reaches only the edge router on 443; RACP v1 over WSS.
-- Endpoint: `host:port` of the user's DART hostname (`haven config slyyd host:port`). Who sets it: P7.
+- Endpoint: `wss://<dart-host>/v1/racp/ws` from the pairing QR (ADR 0005); `haven config slyyd host:port` stays a dev override.
 - Haven pre-wakes the DART when an app gains focus (Haven phase 3).

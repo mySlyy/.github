@@ -316,6 +316,22 @@
       "profile": "remote-host (v1.1)",
       "mutation": true,
       "spec": "closes the device's connections with 4401"
+    },
+    "completion/stream": {
+      "role": "controller",
+      "profile": "v1",
+      "mutation": true,
+      "params": "CompletionStreamParams",
+      "result": "CompletionStreamResult",
+      "spec": "hub specs/001; added 2026-11-30 (minor). Older servers answer METHOD_NOT_FOUND"
+    },
+    "completion/cancel": {
+      "role": "controller",
+      "profile": "v1",
+      "mutation": true,
+      "params": "CompletionCancelParams",
+      "result": "CompletionCancelResult",
+      "spec": "hub specs/001"
     }
   },
   "x-server-requests": {
@@ -348,6 +364,11 @@
       "direction": "client->server",
       "params": null,
       "spec": "§3"
+    },
+    "completion/delta": {
+      "direction": "server->client",
+      "params": "CompletionDeltaParams",
+      "spec": "hub specs/001"
     }
   },
   "x-deferred": [
@@ -3009,6 +3030,162 @@
             ]
           },
           "minItems": 1
+        }
+      }
+    },
+    "CompletionMessage": {
+      "type": "object",
+      "required": [
+        "role",
+        "content"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant"
+          ]
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "CompletionStreamParams": {
+      "type": "object",
+      "required": [
+        "context",
+        "class",
+        "messages"
+      ],
+      "additionalProperties": false,
+      "description": "One-shot streamed completion, no session (spec 001). context.idempotencyKey required: same key returns the same streamId. v1 classes fast and smart only.",
+      "properties": {
+        "context": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RequestContext"
+            },
+            {
+              "required": [
+                "idempotencyKey"
+              ]
+            }
+          ]
+        },
+        "class": {
+          "enum": [
+            "fast",
+            "smart"
+          ]
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/CompletionMessage"
+          }
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "description": "haven.v1 app key for metering only; never for authorisation."
+        }
+      }
+    },
+    "CompletionStreamResult": {
+      "type": "object",
+      "required": [
+        "streamId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "streamId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "CompletionDeltaParams": {
+      "type": "object",
+      "required": [
+        "streamId"
+      ],
+      "additionalProperties": false,
+      "description": "Zero or more deltas with text, then exactly one with finish. error only with finish=error.",
+      "properties": {
+        "streamId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "finish": {
+          "enum": [
+            "stop",
+            "length",
+            "cancelled",
+            "error"
+          ]
+        },
+        "error": {
+          "$ref": "#/$defs/RemoteError"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "error"
+            ]
+          },
+          "then": {
+            "required": [
+              "finish"
+            ],
+            "properties": {
+              "finish": {
+                "const": "error"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CompletionCancelParams": {
+      "type": "object",
+      "required": [
+        "context",
+        "streamId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/RequestContext"
+        },
+        "streamId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "CompletionCancelResult": {
+      "type": "object",
+      "required": [
+        "cancelled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cancelled": {
+          "type": "boolean",
+          "description": "false if the stream had already finished."
         }
       }
     }

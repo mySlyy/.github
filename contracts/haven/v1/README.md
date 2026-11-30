@@ -14,7 +14,7 @@ Schema: `haven.schema.json` (JSON Schema 2020-12; methods, notifications, errors
 | App name in `haven/initialize` | Display only; pattern rejects control and bidi/format characters; consent sheet shows the verified `peer.app` and `signature_verified` first | havend (strips only control chars today) |
 | Grants | App calls `grants/request` before `chat/stream`; waits for `grants/decided` when `pending` | Mailr (never calls it today) |
 | `chat/stream`, `chat/cancel`, `chat/delta` | In the contract now, status "phase 3": havend answers `SLYYD_UNAVAILABLE` until Haven reaches Slyyd | havend |
-| `link/pair`, `link/status`, `link/unpair`, `link/changed` | Added 2026-11-29 (phase 3, ADR 0005 proposed): pairing from the QR payload replaces typing `config/set slyyd`; status never carries the token; new error -32008 `PAIRING_REJECTED` | havend |
+| `link/pair`, `link/status`, `link/unpair`, `link/changed` | Added 2026-11-29 (phase 3, ADR 0005): pairing from the QR payload replaces typing `config/set slyyd`; status never carries the token; new error -32008 `PAIRING_REJECTED` | havend |
 | `agent/open`, `agent/send`, `agent/close`, `agent/frame`, `agent/closed` | Added 2026-11-29 (phase 4, B6): Desktop gateway build's opaque RACP pass-through (ADR 0003), `agent=true` grant; Haven adds its own device credential, refuses auth frames | havend, slyy-desktop |
 | `grants/request` params | Must name at least one class or `agent: true` (`anyOf`) | - |
 | `error.data` | `PROTOCOL_MISMATCH {required}`, `GRANT_DENIED {hint, retry_after?}`, `SLYYD_UNAVAILABLE {configured}` (what havend already sends, plus `retry_after`) | havend (`retry_after`) |

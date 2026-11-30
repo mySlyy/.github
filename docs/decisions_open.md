@@ -8,14 +8,8 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | ID | Decision | Options / note | Owner | Blocks |
 | --- | --- | --- | --- | --- |
 | P3 | Form of Haven on mobile (path decided: through Haven, ADR 0003) | HavenKit inside each app, one device token shared via app-group Keychain (iOS) or a signature-protected service (Android) | Product | slyy-mo migration onto HavenKit |
-| P5 | Slyyd network API + ADR lifting "no network port" (desktop ADR 0004, 0011, 0205) | RACP v1 over WSS 443 | Slyyd team | Haven phase 3, mobile |
-| P2 | Where the device credential lives (Haven has no keystore) | Non-exportable Secure Enclave key held by Haven; or app hands Haven the token | Product / security | Haven phase 3 |
-| P6 | Device binding | RACP bearer `pdt1.` / `ppt1.` paired by QR vs DPoP-bound tokens; reconcile | Slyyd team / security | Haven phase 3, mobile |
-| P7 | Who sets the DART URL / port, and cert trust | User setting or org policy; pin on first connect or key published in Slyy account | Product / security | Haven phase 3 |
-| P4 | Streamed one-shot completion for Mailr and Shot | RACP has none; `completeOneShot` only in Electron Main. Add a RACP operation | Slyyd team | Mailr / Shot AI via Haven |
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 | C4 | Where agent loops run for app assistants (deferred 2026-11-29, not blocking now) | Mailr runs its own tool loop (`MailAssistant`, class smart, own tools). Architecture: agents run on Pi-Host. Keep app-local loops for app-local tools, or move to Pi-Host | Product | Mailr, Shot |
-| P14 | One Apple Team ID + one app group for all Slyy apps | Needed for socket path and signature check. Same fix as Haven CRIE C1 (decide by signing identifier, U-C5) | Product | Haven identity check |
 
 ## Other open
 
@@ -52,6 +46,8 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | C2 | Mobile reaches the DART through Haven (HavenKit) | 0003 |
 | U-C1, U-C3, U-C8, C5 | Slyyd in mySlyy/slyyd (public), Pi-Host moves with it, one desktop branch | 0004 |
 | U-C2 | RACP authored here as JSON Schema; TypeBox generated | 0006 |
+| P2, P5, P6, P7, P14 | Haven ↔ Slyyd: WSS 443 `/v1/racp/ws`; pairs by `ppt1.` code as controller + approver, `pdt1.` bearer in OS keystore (DPoP v1.x); URL + SPKI pins (current + next) from QR; one Team ID, identity by signing identifier | 0005 |
+| P4 | RACP `completion/stream` / `delta` / `cancel`, classes fast + smart, idempotent | specs/001 |
 | U-C9 | Terminals: owner only; non-owner devices need the `terminal` scope, granted per device by the owner | 0007 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.

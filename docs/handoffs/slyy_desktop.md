@@ -38,7 +38,7 @@ Remote control today: Agent Host boundary (0205), RACP over WS (0285), headless 
 
 1. ~~Decide C5~~ done (PR #7); delete branch `slyy-desktop-main`.
 2. Agree the host-core split with Slyyd (U-A3): what stays desktop-local, what becomes Slyyd.
-3. Supersede desktop ADR 0004 / 0011 for the gateway build once P5 is decided.
+3. Supersede desktop ADR 0004 / 0011 for the gateway build (P5 decided, hub ADR 0005). Pairing QR gains `spki` + `spki_next` (`packages/shared/src/mobile-pairing.ts`).
 
 ## Sources
 

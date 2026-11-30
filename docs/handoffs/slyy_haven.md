@@ -32,8 +32,8 @@ Phase-3 notes from the review: WS handshake needs SHA-1 + base64 (1-2 KB); `writ
 | Topic | State |
 | --- | --- |
 | haven.v1 schema | Written in hub (`contracts/haven/v1`); havend to generate from it (B1) and add `chat/cancel`, `stream_id` |
-| RACP client | Phase 3; needs P2, P5, P6, P7 decided and a Slyyd to talk to |
-| App identity | C1 (Haven CRIE) and P14 (one Team ID + app group) are the same fix |
+| RACP client | Phase 3; P2, P5, P6, P7 decided (ADR 0005): pair by QR, `pdt1.` in OS keystore, SPKI pins incl. rotation, state `repair_needed`; `chat/stream` → RACP `completion/stream` (specs/001). Needs a Slyyd to talk to (B3) |
+| App identity | C1 (Haven CRIE) and P14 are the same fix; P14 decided (ADR 0005): one Team ID + app group, identity by signing identifier |
 | Spec + build plan | Still only in the claude.ai page; ADR 0001 says move to `slyy-haven/docs/` (not done) |
 
 ## Open, for the unified session
