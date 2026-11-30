@@ -260,25 +260,25 @@
       "role": "controller",
       "profile": "remote-host (v1.1)",
       "mutation": true,
-      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
+      "spec": "Role is the minimum only. Non-owners also need the per-device 'terminal' scope, granted only by the owner, default none (ADR 0007; desktop security spec §4.1, §7); else FORBIDDEN"
     },
     "terminal/input": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
       "mutation": true,
-      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
+      "spec": "Role is the minimum only. Non-owners also need the per-device 'terminal' scope, granted only by the owner, default none (ADR 0007; desktop security spec §4.1, §7); else FORBIDDEN"
     },
     "terminal/resize": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
       "mutation": true,
-      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
+      "spec": "Role is the minimum only. Non-owners also need the per-device 'terminal' scope, granted only by the owner, default none (ADR 0007; desktop security spec §4.1, §7); else FORBIDDEN"
     },
     "terminal/close": {
       "role": "controller",
       "profile": "remote-host (v1.1)",
       "mutation": true,
-      "spec": "Role is the minimum only. Non-owners also need Host policy to allow terminals (desktop security spec §4.1 'policy'); default for Slyyd open (U-C9)"
+      "spec": "Role is the minimum only. Non-owners also need the per-device 'terminal' scope, granted only by the owner, default none (ADR 0007; desktop security spec §4.1, §7); else FORBIDDEN"
     },
     "connection/pair": {
       "role": "authenticated",

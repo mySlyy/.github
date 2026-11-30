@@ -14,6 +14,7 @@ As of 2026-11-29. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): created 
 | --- | --- | --- |
 | U-C1 | Visibility | Decided: public (ADR 0004) |
 | U-C2 | RACP authoring: ADR 0002 makes the TypeBox in slyy-desktop the producer; the server moves to Slyyd | Decided: authored in the hub (ADR 0006); Slyyd generates Rust types from it |
+| U-C9 | Terminals for non-owner devices (Haven, phones pair as controller) | Decided: owner only; per-device `terminal` scope granted by owner, logged (ADR 0007) |
 | U-C3 | Desktop ADR 0004 "no gateway in MVP" and 0011 "no network port" | Superseded for Slyyd by ADR 0004 (hub) + P5 |
 
 ## First steps (after U-A3 is merged)
