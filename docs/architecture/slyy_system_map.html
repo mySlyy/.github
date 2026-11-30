@@ -184,6 +184,13 @@ ol#incon > li[data-state="done"] { border-left: 3px solid var(--ok); }
 }
 .note { font-size: 14px; color: var(--muted); max-width: 86ch; }
 pre.mermaid { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow-x: auto; }
+.box.warn { stroke: var(--warn); stroke-width: 2; fill: var(--warn-soft); }
+#path-scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
+table.decide th[scope="row"] { white-space: nowrap; width: 150px; }
+table.decide td { min-width: 260px; }
+table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+#decide-now { display: grid; gap: 18px; padding-top: 8px; }
+#decide-now h3 { font-size: 18px; }
 </style>
 
 <main id="page">
@@ -671,8 +678,8 @@ sequenceDiagram
     <div class="sec-head"><span class="sec-num">8</span><h2>Open decisions</h2>
       <p class="lede">Blocking ones first. Full register: hub <code>docs/decisions_open.md</code>.</p></div>
     <ol class="spec">
-      <li><b>P2, P5, P6, P7, P14</b> Haven ↔ Slyyd link: credential location, endpoint, binding, trust, app identity. Proposal: ADR 0005. Blocks B4.</li>
-      <li><b>P4</b> One-shot completion in RACP. Proposal: specs/001. Blocks Mailr and Shot AI.</li>
+      <li><b>P2, P5, P6, P7, P14</b> Haven ↔ Slyyd link: credential location, endpoint, binding, trust, app identity. Proposal: ADR 0005. Blocks B4. <a href="#decide-now">Decision aid</a>.</li>
+      <li><b>P4</b> One-shot completion in RACP. Proposal: specs/001. Blocks Mailr and Shot AI. <a href="#decide-now">Decision aid</a>.</li>
       <li><b>C4</b> Where app assistant loops run. Deferred; blocks tool calls in haven.v1.1 (I-14).</li>
             <li><b>P3</b> HavenKit shape on mobile (shared device token in app-group Keychain). Blocks slyy-mo migration and closes I-17.</li>
       <li><b>P13</b> macOS TLS: SecureTransport → Network.framework (also gives Haven a WebSocket).</li>
@@ -693,8 +700,8 @@ sequenceDiagram
           <li><b>U-A1</b> haven.v1 schema. <span class="pill done">done</span> on main; completed with <code>link/*</code>, <code>agent/*</code>.</li>
           <li><b>U-A2</b> Assistant loops (C4). <span class="pill prop">deferred</span></li>
           <li><b>U-A3</b> ADR 0004 Slyyd own repo. <span class="pill done">accepted</span></li>
-          <li><b>U-A4</b> ADR 0005 Haven ↔ Slyyd link. <span class="pill prop">proposed</span></li>
-          <li><b>U-A5</b> specs/001 one-shot completion. <span class="pill prop">proposed</span></li>
+          <li><b>U-A4</b> ADR 0005 Haven ↔ Slyyd link. <span class="pill prop">proposed</span> <a href="#decide-now">decide below</a></li>
+          <li><b>U-A5</b> specs/001 one-shot completion. <span class="pill prop">proposed</span> <a href="#decide-now">decide below</a></li>
           <li><b>U-A6</b> RACP authored in hub. <span class="pill done">done</span> ADR 0006, PR #5.</li>
           <li><b>U-C9</b> Terminals owner only, per-device opt-in. <span class="pill done">accepted</span> ADR 0007, PR #6.</li>
           <li><b>U-A7</b> One desktop branch. <span class="pill done">done</span></li>
@@ -711,6 +718,120 @@ sequenceDiagram
           <li><b>B5</b> Shared CI: sign, notarize, size gate.</li>
           <li><b>B6</b> Desktop gateway build through Haven; phone pairing via HavenKit (I-16, I-17).</li>
         </ol>
+      </div>
+    </div>
+    <div id="decide-now">
+      <div class="sec-head"><h3 id="decide-title">Deciding U-A4 and U-A5: ADR 0005 and spec 001</h3>
+        <p class="lede">Both are proposed. Together they are the last architecture gate before the first milestone. Below: where they sit on the critical path, what each decides, and what to fix before accepting.</p></div>
+      <figure id="critical-path">
+        <div class="scroll-box" id="path-scroll">
+          <svg viewBox="0 0 1160 300" role="img" aria-label="Critical path to the first milestone: done items U-A1, U-A6, U-C9 and U-A7 feed two open decisions. ADR 0005 feeds B3 and B4, spec 001 feeds B1 and B3. The code chain B1, B3, B4, B2 ends in Ask Haven answered.">
+            <defs>
+              <marker id="cp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
+              <marker id="cp-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mka"/></marker>
+              <marker id="cp-ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mkw"/></marker>
+            </defs>
+            <text class="zl" x="20" y="24">Done</text>
+            <text class="zl" x="220" y="24">Decide now</text>
+            <text class="zl" x="450" y="24">Code · phase B</text>
+            <text class="zl" x="1010" y="24">Milestone</text>
+
+            <rect class="box" x="20" y="96" width="150" height="108" rx="8"/>
+            <text class="r" x="34" y="122">U-A1 haven.v1</text>
+            <text class="r" x="34" y="144">U-A6 RACP in hub</text>
+            <text class="r" x="34" y="166">U-C9 terminals</text>
+            <text class="r" x="34" y="188">U-A7 one branch</text>
+
+            <path class="w" d="M170,130 H195 V75 H218" marker-end="url(#cp-ah)"/>
+            <path class="w" d="M170,170 H195 V235 H218" marker-end="url(#cp-ah)"/>
+
+            <rect class="box warn" x="220" y="40" width="170" height="70" rx="8"/>
+            <text class="t" x="234" y="62">ADR 0005 · U-A4</text>
+            <text class="s" x="234" y="80">Haven ↔ Slyyd link</text>
+            <text class="r" x="234" y="98">closes P2 P5 P6 P7 P14</text>
+            <rect class="box warn" x="220" y="200" width="170" height="70" rx="8"/>
+            <text class="t" x="234" y="222">spec 001 · U-A5</text>
+            <text class="s" x="234" y="240">completion/stream</text>
+            <text class="r" x="234" y="258">closes P4</text>
+
+            <path class="w bad" d="M390,75 H785 V118" marker-end="url(#cp-ahw)"/>
+            <path class="w bad" d="M645,75 V118" marker-end="url(#cp-ahw)"/>
+            <text class="lab w halo" x="410" y="66">pairing · device token · SPKI pin · Team ID</text>
+            <path class="w bad" d="M390,235 H645 V182" marker-end="url(#cp-ahw)"/>
+            <path class="w bad" d="M505,235 V182" marker-end="url(#cp-ahw)"/>
+            <text class="lab w halo" x="410" y="256">+ RACP defs · handler in Pi-Host</text>
+
+            <rect class="box" x="450" y="120" width="110" height="60" rx="8"/>
+            <text class="t anchor-c" x="505" y="146">B1</text>
+            <text class="s anchor-c" x="505" y="164">generators</text>
+            <rect class="box" x="590" y="120" width="110" height="60" rx="8"/>
+            <text class="t anchor-c" x="645" y="146">B3</text>
+            <text class="s anchor-c" x="645" y="164">seed slyyd</text>
+            <rect class="box" x="730" y="120" width="110" height="60" rx="8"/>
+            <text class="t anchor-c" x="785" y="146">B4</text>
+            <text class="s anchor-c" x="785" y="164">Haven phase 3</text>
+            <rect class="box" x="870" y="120" width="110" height="60" rx="8"/>
+            <text class="t anchor-c" x="925" y="146">B2</text>
+            <text class="s anchor-c" x="925" y="164">Mailr on Haven</text>
+            <line class="w acc" x1="560" y1="150" x2="588" y2="150" marker-end="url(#cp-aha)"/>
+            <line class="w acc" x1="700" y1="150" x2="728" y2="150" marker-end="url(#cp-aha)"/>
+            <line class="w acc" x1="840" y1="150" x2="868" y2="150" marker-end="url(#cp-aha)"/>
+            <line class="w acc" x1="980" y1="150" x2="1008" y2="150" marker-end="url(#cp-aha)"/>
+
+            <rect class="box acc" x="1010" y="110" width="130" height="80" rx="8"/>
+            <text class="t anchor-c" x="1075" y="138">Ask Haven</text>
+            <text class="t anchor-c" x="1075" y="156">answered</text>
+            <text class="s anchor-c" x="1075" y="176">Mailr → Pi-Host</text>
+          </svg>
+        </div>
+        <figcaption>Critical path to the first milestone. Orange arrows show what each open decision gates. ADR 0005 gates B3 (gateway QR gains the SPKI pin) and B4 (pairing, keystore, RACP client). Spec 001 gates B1 (four new definitions in the RACP schema) and B3 (handler in Pi-Host). Not on the path: B0 repo fixes, B5 shared CI (needs the Team ID from P14), B6 desktop through Haven (needs ADR 0005).</figcaption>
+      </figure>
+
+      <div class="tbl-scroll">
+        <table class="wide decide" id="decide-table">
+          <thead><tr><th></th><th>ADR 0005 · Haven ↔ Slyyd link (U-A4)</th><th>Spec 001 · one-shot completion (U-A5)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Decides</th>
+              <td>WSS 443 <code>/v1/racp/ws</code> (P5). Haven pairs once per OS user with a <code>ppt1.</code> code, as controller + approver, and keeps the <code>pdt1.</code> bearer in the OS keystore (P2, P6). DART URL and SPKI pin come from the QR (P7). One Apple Team ID and one app group for all apps (P14).</td>
+              <td>RACP <code>completion/stream</code>, <code>completion/delta</code>, <code>completion/cancel</code>: messages and a class in, streamed text out. No session, tools or transcript. Haven maps <code>chat/stream</code> onto it. Slyyd meters usage per <code>app</code>.</td></tr>
+            <tr><th scope="row">Unblocks</th>
+              <td>B4 Haven phase 3, B6 desktop via Haven, P3 HavenKit on mobile. Closes I-05 and I-25 and starts fixing I-17.</td>
+              <td>B1 RACP generation incl. completion, the Pi-Host handler in B3, and <code>chat/stream</code> in B4. Closes I-04. Mailr and Shot get AI.</td></tr>
+            <tr><th scope="row">For</th>
+              <td><ul><li>Reuses what gateway mode already built: pairing, roles, device list, revoke (4401).</li><li>No OAuth server for v1.</li><li>A paired Haven can't open a terminal (ADR 0007).</li></ul></td>
+              <td><ul><li>Small and additive: the schema stays v1, and it's one hub PR now (ADR 0006).</li><li>Matches haven.v1 <code>chat/*</code> one to one, apart from field case.</li><li>Can be built and tested on the desktop gateway with an owner device before Haven exists.</li></ul></td></tr>
+            <tr><th scope="row">Against · risk</th>
+              <td><ul><li class="risk-med">MITM / theft, medium: anyone holding a stolen <code>pdt1.</code> can use it from anywhere until revoked. A QR seen within its 5-10 min can pair an attacker. DPoP (v1.x) brings it down to low.</li><li>Approver role: Haven and phones can confirm agent writes. Intended (F-13), but it widens the impact of a stolen token.</li><li>P14 is an account and signing step (Apple Team ID) that also touches Mailr, Shot and Desktop signing (B5).</li></ul></td>
+              <td><ul><li>The <code>embed</code> and <code>vision</code> classes don't fit: content is a plain string (also in haven.v1), so there are no image parts, and embeddings aren't streamed text.</li><li>A retry may be billed twice: idempotency isn't stated.</li><li><code>app</code> is set by the sender. It's used only for metering, never for authorisation. Fine as long as budgets (P9) don't rely on it.</li></ul></td></tr>
+            <tr><th scope="row">Fix before accepting</th>
+              <td><ul><li><b>SPKI pin rotation.</b> If the DART certificate comes from ACME (e.g. Let's Encrypt), each renewal creates a new key by default, so the pin breaks every 60-90 days. Pin a key that is kept across renewals, carry a backup pin in the QR, and define re-pairing when the pin fails.</li><li>Change the reference <code>slyy-desktop-main@3f767cc</code> → <code>main</code> (the branch is merged and may be deleted).</li><li>Add: pairing never grants the terminal scope (ADR 0007).</li><li>Optional: split P14 out into its own product decision if the Team ID isn't settled.</li></ul></td>
+              <td><ul><li>Limit classes to <code>fast</code> and <code>smart</code> for v1; add <code>vision</code> later together with image parts, and handle <code>embed</code> as its own operation.</li><li>Require <code>context.idempotencyKey</code>; a repeated key returns the same <code>streamId</code>.</li><li>Cap open streams per device, with a number (e.g. 4).</li><li>Write it as an <code>x-methods</code> entry plus <code>$defs</code> (ADR 0006 layout).</li></ul></td></tr>
+            <tr><th scope="row">If deferred</th>
+              <td>Haven cannot reach Slyyd. Mailr AI and the desktop gateway build stay blocked; phones keep pairing directly, bypassing Haven (I-17).</td>
+              <td>Haven has a link but nothing to call for Mailr. Only the Desktop pass-through (<code>agent/*</code>) works.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cols">
+        <div>
+          <h3>How they interact</h3>
+          <ol class="spec">
+            <li>Each is useless alone for the milestone: spec 001 is the call, ADR 0005 is the line it travels on. They meet in B4.</li>
+            <li>Spec 001 can go first: schema, generator and Pi-Host handler can be tested on today's gateway with an owner device.</li>
+            <li>ADR 0005 names the gateway listener as the endpoint. Today Pi-Host checks the tokens (I-03); B3 moves that into Slyyd without changing the ADR.</li>
+            <li>ADR 0007 already limits what a paired Haven can do; ADR 0005 only has to say pairing never grants the terminal scope.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Options</h3>
+          <ol class="spec">
+            <li><b>A. Accept both with the fixes above.</b> <span class="pill dec">recommended</span> The whole chain B1 → B3 → B4 → B2 can start. Risk stays medium (bearer token) until DPoP in v1.x.</li>
+            <li><b>B. Accept spec 001 now, hold ADR 0005.</b> B1 and the Pi-Host handler move ahead; B4 and the milestone wait on the link.</li>
+            <li><b>C. Replace ADR 0005 with OAuth + DPoP now</b> (client_conduit option C). Lowest token risk from day one, but it needs an OAuth server and Secure Enclave / TPM work first; the milestone moves out by months.</li>
+            <li><b>D. Hold both.</b> Only B0, haven.v1 generation and the slyyd seed go ahead.</li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
