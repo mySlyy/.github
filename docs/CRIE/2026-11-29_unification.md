@@ -7,7 +7,7 @@ Scope: what changed since the 2026-11-28 review, read from the repos and the thr
 | ID | Conflict | Evidence | Action |
 | --- | --- | --- | --- |
 | U-C1 | Slyyd visibility | `mySlyy/slyyd` private; `components.md` + host-core public in slyy-desktop | ADR 0004 (U-A3) |
-| U-C2 | RACP producer in the wrong repo once Slyyd moves | ADR 0002: TypeBox in slyy-desktop is the source; server moves to slyyd | Author RACP in hub, generate TypeBox (U-A6) |
+| U-C2 | RACP producer in the wrong repo once Slyyd moves | ADR 0002: TypeBox in slyy-desktop is the source; server moves to slyyd | Done: ADR 0006 (U-A6) |
 | U-C3 | Desktop ADRs forbid a network port | slyy-desktop `docs/adr/0004-no-gateway-in-mvp.md`, `0011-host-rpc-and-storage-defaults.md` vs gateway mode `3f767cc` | Supersede for Slyyd only (U-A3 + P5) |
 | C3 (open) | haven.v1 mismatch still there | Mailr `HavenClient.swift` unchanged since 0.6.1 (no commits under `SlyyMailKit/Haven/` on 28-29.11) | U-A1, B2 |
 | U-C4 | Haven README says Haven "owns API keys" | Haven CRIE C6; ground rule 11 "Haven holds no secrets" | B0 (Haven docs fix) |

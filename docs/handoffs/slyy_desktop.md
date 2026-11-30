@@ -29,14 +29,14 @@ Remote control today: Agent Host boundary (0205), RACP over WS (0285), headless 
 
 | Topic | State |
 | --- | --- |
-| Slyyd | Gateway mode lives here today; to move to `mySlyy/slyyd` (U-A3, ADR 0004 proposed) |
-| RACP | Authored as TypeBox in `packages/shared/src/racp.ts` (ADR 0002); `main` fixture lacks 4 pairing definitions |
+| Slyyd | Gateway mode lives here today; moves to `mySlyy/slyyd` (ADR 0004) |
+| RACP | Source is the hub schema (ADR 0006); `racp.ts` TypeBox to be generated from it in B1, plus a desktop ADR superseding frozen decision 28 for RACP. `main` fixture = hub `$defs` |
 | Haven | Gateway desktop build reaches the DART through Haven, opaque pass-through (ADR 0003); not built |
-| Two branches | C5 open: which is released, which is the gateway build |
+| Two branches | C5 closed: `slyy-desktop-main` merged into `main` (PR #7) |
 
 ## Open, for the unified session
 
-1. Decide C5, then merge or rename `slyy-desktop-main`.
+1. ~~Decide C5~~ done (PR #7); delete branch `slyy-desktop-main`.
 2. Agree the host-core split with Slyyd (U-A3): what stays desktop-local, what becomes Slyyd.
 3. Supersede desktop ADR 0004 / 0011 for the gateway build once P5 is decided.
 
