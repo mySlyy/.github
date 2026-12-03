@@ -22,7 +22,7 @@ Wire contracts more than one repo depends on. Rules: `../docs/adr/0002_shared_co
 | `rust-haven` | havend (and its RACP client in B4) | plain types with `from_json` / `to_json` over haven-core `crate::json::Value`; no serde (Haven rule) |
 | `typebox` | slyy-desktop | TypeBox 1.x consts; `JSON.stringify` of each equals the hub `$defs` entry, plus `METHODS`, `NOTIFICATIONS`, `ERRORS` |
 
-Types cover shape, optionality, null and string enums; an unknown enum value decodes to `unknown` (ADR 0002). Decoders ignore unknown keys. Value rules (lengths, patterns, ranges) stay with the receiver's validation. Object unions (only RACP `WorkspacePluginFilesResult`) are open JSON in Swift / Rust, typed in TypeBox.
+Types cover shape, optionality, null and string enums (a required field that allows null must be present; v2); an unknown enum value decodes to `unknown` (ADR 0002). Decoders ignore unknown keys. Value rules (lengths, patterns, ranges) stay with the receiver's validation. Object unions (only RACP `WorkspacePluginFilesResult`) are open JSON in Swift / Rust, typed in TypeBox.
 
 In a consuming repo:
 
