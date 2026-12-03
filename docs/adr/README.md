@@ -13,3 +13,4 @@ Template: Status (proposed / accepted / superseded by NNNN) · Date · Closes (I
 | 0005 | [Haven reaches Slyyd with what gateway mode already built](0005_haven_slyyd_link.md) | accepted |
 | 0006 | [RACP is authored here as JSON Schema; TypeBox becomes generated](0006_racp_authored_in_hub.md) | accepted |
 | 0007 | [Slyyd terminals: owner only by default, per-device opt-in](0007_terminal_owner_opt_in.md) | accepted |
+| 0008 | [App assistants run on Pi-Host; apps expose tools (haven.v1.1)](0008_app_assist_on_pi_host.md) | accepted |

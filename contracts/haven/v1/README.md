@@ -10,7 +10,8 @@ Schema: `haven.schema.json` (JSON Schema 2020-12; methods, notifications, errors
 | Stream id | `stream_id` in `chat/stream` result, `chat/cancel` params, `chat/delta` | havend (`chat/cancel` not built), Mailr |
 | `chat/delta` | `{stream_id, text?, finish?: stop|length|cancelled|error, error?: {code, message}}`; exactly one delta carries `finish` | havend (phase 3), Mailr |
 | Socket override env var | `HAVEN_SOCKET` (havend's) | Mailr (`SLYY_HAVEN_SOCKET`) |
-| Tools (`sources/list`, `tools/list`, `tools/call`, `toolCalls`) | Not in v1: C4 deferred. Added as a minor version (`haven.v1.1`) once C4 is decided | Mailr stops calling them |
+| Tools (`sources/list`, `tools/list`, `tools/call`, `toolCalls`) | Replaced by haven.v1.1 (ADR 0008): `assist/run|cancel|confirm`, `assist/event`, Haven → app request `app_tools/call` (`x-server-requests`), client `capabilities.app_tools`, Haven capability `assist`. Taken from Mailr's proposal (0.12.7) | havend (phase 3); Mailr: `app` not `client` in `haven/initialize`, numeric error codes |
+| Open objects (`input_schema`, `arguments`) | Written with `"properties": {}` so the generated TypeBox equals the schema | - |
 | App name in `haven/initialize` | Display only; pattern rejects control and bidi/format characters; consent sheet shows the verified `peer.app` and `signature_verified` first | havend (strips only control chars today) |
 | Grants | App calls `grants/request` before `chat/stream`; waits for `grants/decided` when `pending` | Mailr (never calls it today) |
 | `chat/stream`, `chat/cancel`, `chat/delta` | In the contract now, status "phase 3": havend answers `SLYYD_UNAVAILABLE` until Haven reaches Slyyd | havend |
