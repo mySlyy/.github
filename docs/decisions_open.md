@@ -1,6 +1,6 @@
 # Open design decisions
 
-One register for all repos. Close an ID by merging an ADR that names it. As of 2026-11-30.
+One register for all repos. Close an ID by merging an ADR that names it. As of 2026-12-03.
 IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` conflicts found in the CRIE review of 2026-11-28, `U-C` in the unification CRIE of 2026-11-29. Work items U-A / B: `unification/plan.md`.
 
 ## Blocking (decide first)
@@ -9,7 +9,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | --- | --- | --- | --- | --- |
 | P3 | Form of Haven on mobile (path decided: through Haven, ADR 0003) | HavenKit inside each app, one device token shared via app-group Keychain (iOS) or a signature-protected service (Android) | Product | slyy-mo migration onto HavenKit |
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
-| C4 | Where agent loops run for app assistants (deferred 2026-11-29, not blocking now) | Mailr runs its own tool loop (`MailAssistant`, class smart, own tools). Architecture: agents run on Pi-Host. Keep app-local loops for app-local tools, or move to Pi-Host | Product | Mailr, Shot |
 
 ## Other open
 
@@ -49,5 +48,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P2, P5, P6, P7, P14 | Haven ↔ Slyyd: WSS 443 `/v1/racp/ws`; pairs by `ppt1.` code as controller + approver, `pdt1.` bearer in OS keystore (DPoP v1.x); URL + SPKI pins (current + next) from QR; one Team ID, identity by signing identifier | 0005 |
 | P4 | RACP `completion/stream` / `delta` / `cancel`, classes fast + smart, idempotent | specs/001 |
 | U-C9 | Terminals: owner only; non-owner devices need the `terminal` scope, granted per device by the owner | 0007 |
+| C4, U-A2 | App assistants: loop on Pi-Host, apps expose read-only tools and confirm writes (haven.v1.1 `assist/*`, `app_tools/call`); RACP session-scoped relayed tools in spec 002 | 0008 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.

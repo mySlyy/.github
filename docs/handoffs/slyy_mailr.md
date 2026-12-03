@@ -26,7 +26,7 @@ As of 2026-11-29. Repo [mySlyy/slyy-mailr](https://github.com/mySlyy/slyy-mailr)
 ## Open, for the unified session
 
 1. Replace `HavenClient` with generated HavenKit once `contracts/haven/v1/haven.schema.json` exists (U-A1).
-2. Follow the C4 decision: keep `MailAssistant` loop app-local or move it to Pi-Host (U-A2).
+2. C4 decided (ADR 0008, 2026-12-03): Mailr's `assist/*` proposal is haven.v1.1 in the hub. B1: generate `HavenV1` Swift types; B2: send `app` (not `client`) in `haven/initialize`, read numeric error codes (not `data.code`), ask for `haven.v1.1`, `HAVEN_SOCKET`, `grants/request`.
 3. Tag `v0.11.9`; merge or delete `feat/contact-messages`.
 4. Mark the Project Book's old architecture section (web PWA + Node + Tauri) historical (hub C6).
 

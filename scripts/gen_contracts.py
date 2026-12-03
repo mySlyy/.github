@@ -36,7 +36,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-GENERATOR_VERSION = "1"
+GENERATOR_VERSION = "2"
 
 # ---------------------------------------------------------------------------
 # Intermediate model: a schema node becomes one of these type references.
@@ -414,6 +414,16 @@ def emit_swift(schema: dict, model: Model, ns: str, any_type: str | None, schema
             for f, ident, _, _ in props:
                 o.append(f"            case {ident} = {json.dumps(f.json)}")
             o.append("        }")
+            if any(f.required and opt for f, _, _, opt in props):
+                # Required + nullable must be present: decode(T?.self) throws keyNotFound when absent.
+                o.append("        public init(from decoder: Decoder) throws {")
+                o.append("            let c = try decoder.container(keyedBy: CodingKeys.self)")
+                for f, ident, st, opt in props:
+                    if f.required:
+                        o.append(f"            self.{ident} = try c.decode({st}.self, forKey: .{ident})")
+                    else:
+                        o.append(f"            self.{ident} = try c.decodeIfPresent({st[:-1]}.self, forKey: .{ident})")
+                o.append("        }")
             # Explicit encode: required-but-nullable fields are written as null, optional ones omitted.
             o.append("        public func encode(to encoder: Encoder) throws {")
             o.append("            var c = encoder.container(keyedBy: CodingKeys.self)")
@@ -680,7 +690,14 @@ def emit_rust(schema: dict, model: Model, schema_path: str, digest: str) -> str:
                 ident = rust_ident(f.json)
                 optional = (not f.required) or f.ty.kind == "optional"
                 p = f"&format!(\"{{}}.{f.json}\", path)"
-                if optional:
+                if optional and f.required:  # required + nullable: present, may be null
+                    dec = rust_dec(f.ty, "x", "&p")
+                    o.append(f"            {ident}: {{")
+                    o.append(f"                let p = format!(\"{{}}.{f.json}\", path);")
+                    o.append(f"                let x = field(o, {json.dumps(f.json)}).ok_or_else(|| err(&p, \"required\"))?;")
+                    o.append(f"                if matches!(x, Value::Null) {{ None }} else {{ Some({dec}) }}")
+                    o.append("            },")
+                elif optional:
                     dec = rust_dec(f.ty, "x", "&p")
                     o.append(f"            {ident}: match some(o, {json.dumps(f.json)}) {{")
                     o.append(f"                Some(x) => {{ let p = format!(\"{{}}.{f.json}\", path); Some({dec}) }}")

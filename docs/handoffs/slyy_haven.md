@@ -41,6 +41,7 @@ Phase-3 notes from the review: WS handshake needs SHA-1 + base64 (1-2 KB); `writ
 1. Fix Haven CRIE top 5 (repo-local, no cross-repo dependency). Also: strip format/bidi characters (Unicode Cf) from the app name, not only control chars (`server.rs` `initialize`); consent sheet leads with the verified app key.
 2. Move spec, build plan and CRIE tab into `slyy-haven/docs/`.
 3. Phase 3 after U-A3 / U-A4 (Slyyd endpoint and device credential decided).
+4. haven.v1.1 (ADR 0008): serve `assist/*`, send `assist/event`, call apps with `app_tools/call` (30 s timeout, size cap, only tools listed in the run, names `<agent>__*`); map to RACP per the ADR table (B4).
 
 ## Sources
 
