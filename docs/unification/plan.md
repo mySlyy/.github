@@ -39,7 +39,7 @@ Order: phase A done except U-A2 (C4, deferred). Next B1 → B3 → B4 → B2 (fi
 | ID | Item | Repos | Needs |
 | --- | --- | --- | --- |
 | B0 | Repo-local fixes with no cross-repo effect: Haven CRIE top 5; Mailr tag 0.11.9 + stale branch | haven, mailr | - |
-| B1 | Generators from hub schemas: haven.v1 → Rust (havend) + Swift HavenKit; RACP → Rust, TS, Swift. CI checks vendored hash against `compat/matrix.toml` | hub, haven, mailr, desktop | U-A1, U-A6 |
+| B1 | **In progress:** hub generator `scripts/gen_contracts.py` (swift, rust-haven, typebox; `verify` for repo CI). Generators from hub schemas: haven.v1 → Rust (havend) + Swift HavenKit; RACP → Rust, TS, Swift. CI checks vendored hash against `compat/matrix.toml` | hub, haven, mailr, desktop | U-A1, U-A6 |
 | B2 | Mailr: replace `HavenClient` with HavenKit; `grants/request` flow; assistant per U-A2 | mailr | B1, U-A2 |
 | B3 | Seed `slyyd` from host-core (filter-repo), gateway mode + RACP server; desktop keeps local-only build | slyyd, desktop | U-A3, U-A7 |
 | B4 | Haven phase 3: RACP client over WSS to Slyyd; P4 operation in Slyyd | haven, slyyd | U-A4, U-A5, B3 |

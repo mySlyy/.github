@@ -323,7 +323,7 @@
       "mutation": true,
       "params": "CompletionStreamParams",
       "result": "CompletionStreamResult",
-      "spec": "hub specs/001; added 2026-11-30 (minor). Older servers answer METHOD_NOT_FOUND"
+      "spec": "hub specs/001: context.idempotencyKey required (same key, same streamId); classes fast, smart; max 4 open streams per device (RATE_LIMITED). Older servers answer METHOD_NOT_FOUND"
     },
     "completion/cancel": {
       "role": "controller",
@@ -368,7 +368,7 @@
     "completion/delta": {
       "direction": "server->client",
       "params": "CompletionDeltaParams",
-      "spec": "hub specs/001"
+      "spec": "hub specs/001: zero or more deltas with text, then exactly one with finish; error only with finish=error"
     }
   },
   "x-deferred": [
@@ -3039,19 +3039,28 @@
         "role",
         "content"
       ],
-      "additionalProperties": false,
       "properties": {
         "role": {
-          "enum": [
-            "system",
-            "user",
-            "assistant"
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "system"
+            },
+            {
+              "type": "string",
+              "const": "user"
+            },
+            {
+              "type": "string",
+              "const": "assistant"
+            }
           ]
         },
         "content": {
           "type": "string"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "CompletionStreamParams": {
       "type": "object",
@@ -3060,32 +3069,74 @@
         "class",
         "messages"
       ],
-      "additionalProperties": false,
-      "description": "One-shot streamed completion, no session (spec 001). context.idempotencyKey required: same key returns the same streamId. v1 classes fast and smart only.",
       "properties": {
         "context": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/RequestContext"
+          "type": "object",
+          "required": [
+            "requestId",
+            "idempotencyKey"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "minLength": 1
             },
-            {
-              "required": [
-                "idempotencyKey"
-              ]
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "traceparent": {
+              "type": "string"
             }
-          ]
+          }
         },
         "class": {
-          "enum": [
-            "fast",
-            "smart"
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "fast"
+            },
+            {
+              "type": "string",
+              "const": "smart"
+            }
           ]
         },
         "messages": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "#/$defs/CompletionMessage"
+            "type": "object",
+            "required": [
+              "role",
+              "content"
+            ],
+            "properties": {
+              "role": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "system"
+                  },
+                  {
+                    "type": "string",
+                    "const": "user"
+                  },
+                  {
+                    "type": "string",
+                    "const": "assistant"
+                  }
+                ]
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "maxTokens": {
@@ -3094,31 +3145,29 @@
         },
         "app": {
           "type": "string",
-          "minLength": 1,
-          "description": "haven.v1 app key for metering only; never for authorisation."
+          "minLength": 1
         }
-      }
+      },
+      "additionalProperties": false
     },
     "CompletionStreamResult": {
       "type": "object",
       "required": [
         "streamId"
       ],
-      "additionalProperties": false,
       "properties": {
         "streamId": {
           "type": "string",
           "minLength": 1
         }
-      }
+      },
+      "additionalProperties": false
     },
     "CompletionDeltaParams": {
       "type": "object",
       "required": [
         "streamId"
       ],
-      "additionalProperties": false,
-      "description": "Zero or more deltas with text, then exactly one with finish. error only with finish=error.",
       "properties": {
         "streamId": {
           "type": "string",
@@ -3128,36 +3177,52 @@
           "type": "string"
         },
         "finish": {
-          "enum": [
-            "stop",
-            "length",
-            "cancelled",
-            "error"
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "stop"
+            },
+            {
+              "type": "string",
+              "const": "length"
+            },
+            {
+              "type": "string",
+              "const": "cancelled"
+            },
+            {
+              "type": "string",
+              "const": "error"
+            }
           ]
         },
         "error": {
-          "$ref": "#/$defs/RemoteError"
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "error"
-            ]
-          },
-          "then": {
-            "required": [
-              "finish"
-            ],
-            "properties": {
-              "finish": {
-                "const": "error"
-              }
-            }
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "retriable",
+            "traceId"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string"
+            },
+            "retriable": {
+              "type": "boolean"
+            },
+            "traceId": {
+              "type": "string"
+            },
+            "details": {}
           }
         }
-      ]
+      },
+      "additionalProperties": false
     },
     "CompletionCancelParams": {
       "type": "object",
@@ -3165,29 +3230,48 @@
         "context",
         "streamId"
       ],
-      "additionalProperties": false,
       "properties": {
         "context": {
-          "$ref": "#/$defs/RequestContext"
+          "type": "object",
+          "required": [
+            "requestId"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "traceparent": {
+              "type": "string"
+            }
+          }
         },
         "streamId": {
           "type": "string",
           "minLength": 1
         }
-      }
+      },
+      "additionalProperties": false
     },
     "CompletionCancelResult": {
       "type": "object",
       "required": [
         "cancelled"
       ],
-      "additionalProperties": false,
       "properties": {
         "cancelled": {
-          "type": "boolean",
-          "description": "false if the stream had already finished."
+          "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }

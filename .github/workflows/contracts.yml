@@ -17,3 +17,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 scripts/check_contracts.py
+      - name: Generators run and are deterministic
+        run: |
+          set -e
+          for c in haven racp; do
+            f=contracts/$c/v1/$c.schema.json
+            for l in swift rust-haven typebox; do
+              python3 scripts/gen_contracts.py gen --schema $f --lang $l --namespace X --out /tmp/a/$c.$l
+              python3 scripts/gen_contracts.py gen --schema $f --lang $l --namespace X --out /tmp/a/$c.$l --check
+            done
+          done
