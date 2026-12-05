@@ -8,6 +8,7 @@ Numbered `NNN_title.md`, referenced by number in code and docs. Only specs that 
 | slyy-go | `specs/001–007` |
 | slyy-haven | functional spec + build plan (moving from claude.ai into `docs/`) |
 | slyy-mailr | `Docs/project-book/spec.html` |
+| slyyd | functional spec in the hub, [`docs/slyyd/spec.md`](../docs/slyyd/spec.md), until the B3 seed |
 
 | No | Spec | Status |
 | --- | --- | --- |
