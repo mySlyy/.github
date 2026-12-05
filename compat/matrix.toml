@@ -38,7 +38,9 @@ uses = [
 
 [components.slyyd]
 repo = "mySlyy/slyyd"
-version = "unreleased"   # repo empty, public; code in slyy-desktop host-core gateway mode (ADR 0004)
+version = "unreleased"   # repo empty, public; seeded from slyy-desktop host-core (ADR 0004, 0009)
+pi = "@earendil-works/pi-coding-agent, upstream unmodified; pin a version per image (ADR 0009, slyyd spec P5)"
+size_cap_bytes = 1048576   # stripped release build (ADR 0009)
 uses = [
   { contract = "racp-v1", role = "server", note = "after seeding from host-core (B3)" },
 ]

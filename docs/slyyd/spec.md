@@ -12,7 +12,7 @@ Built from what the clients actually send, not from intent:
 
 IDs in this file (E, D, C, M, P, A, W, T, U, Q, K, R) are local; cite them as `slyyd M2`.
 
-## Decisions this spec builds on (2026-12-05)
+## Decisions this spec builds on (ADR 0009, 2026-12-05)
 
 1. The DART runs exactly two things: **`slyyd`** and **pi**. No other services, no workspace runners, no Slyy RACP server in Node.
 2. **host-core is part of `slyyd`**: one Rust binary.
@@ -70,7 +70,7 @@ Boundaries inside the DART:
 | RACP server, pairing (`ppt1.` → `pdt1.`, hashed, single use), roles, device registry, `device/revoke` → 4401, sessions, events, approvals (`packages/racp`, `agent-host`, `apps/pi-host`) | TypeScript | Ported to Rust in `slyyd`; the TS code is the behavioural reference and its tests the conformance list |
 | Agent sidecar (`packages/agent-runtime`), pi patches | TypeScript | Dropped on the DART: upstream pi instead |
 
-Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary update with the ADR 0004 amendment).
+Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary, ADR 0009).
 
 ## Clients and what each needs
 
@@ -242,16 +242,16 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 
 | ID | Decision | Options / recommendation |
 | --- | --- | --- |
-| S1 | How host-core reaches ≤ 1 MB inside `slyyd` | **Recommended:** seed `slyyd` from `crates/host-core` with history (ADR 0004), then replace tokio → threads, rustls / ring → libssl, bundled SQLite → libsqlite3, serde_json → shared codec, and drop desktop-only modules, behind the size gate from the first PR. The desktop keeps its own host-core until it can depend on `slyyd` crates (CRIE item: two host-cores during the transition) |
-| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Recommended:** model gateway directly (one meter, no Node start per call); amends spec 001 step 3 ("handler in Pi-Host") |
+| S1 | How host-core reaches ≤ 1 MB inside `slyyd` | **Decided (ADR 0009):** seed `slyyd` from `crates/host-core` with history (ADR 0004), then replace tokio → threads, rustls / ring → libssl, bundled SQLite → libsqlite3, serde_json → shared codec, and drop desktop-only modules, behind the size gate from the first PR. The desktop keeps its own host-core until it can depend on `slyyd` crates (CRIE item: two host-cores during the transition) |
+| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Decided (ADR 0009):** model gateway directly (one meter, no Node start per call); spec 001 step 3 amended |
 | S3 | Approval lifetime: 30 min (desktop ref) vs 15 min after `done` (ADR 0008) | 15 min for app runs, 30 min for desktop sessions |
 | S4 | Tool prefix `<agent>__` (ADR 0008, schema) vs `<app>__` (Mailr proposal doc) | `<agent>__`; fix the Mailr doc |
 | S5 | Terminal (`terminal/*`, `workspace/toolShell`) needs a PTY in `slyyd` | Later, owner + `terminal` scope only; not needed for the first milestone |
-| — | P8, P9, P10, P20, P21, A4, A6, A8 | Hub register |
+| — | P8, P9, P10, P20, P21, A4, A8 | Hub register |
 
-## Build order towards the first milestone
+## Build order towards the first milestone (first chain: Mailr → Haven → `slyyd` → pi)
 
-1. ADR 0004 amendment (decisions above, S1, S2); seed `slyyd` from host-core with history; size gate, fuzz targets and the RACP contract check (hub pin) in CI from day one.
+1. ~~ADR 0004 amendment~~ done: ADR 0009. Seed `slyyd` from host-core with history; size gate, fuzz targets and the RACP contract check (hub pin) in CI from day one.
 2. Front door, devices, pairing with pins (E, D1–D4, K1–K2), RACP connection (C): Haven pairs against a real `slyyd`.
 3. Model gateway + `completion/*` + metering (M, U1): Haven phase 3 end to end, Mailr one-shot calls.
 4. pi supervisor + RPC mapping (P), MCP server, spec 002 relayed tools, profile `mailr`, propose tool, approvals (A, W): with Haven phase 4, one `assist/run` from Mailr with one `app_tools/call` round trip.

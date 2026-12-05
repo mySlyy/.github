@@ -1,6 +1,6 @@
 # 0008 App assistants run on Pi-Host; apps expose tools (haven.v1.1)
 
-Status: accepted · Date: 2026-12-03 · Closes: C4, U-A2, I-14 · Source: slyy-mailr `docs/proposals/haven-v1.1-app-tools.md` (Mailr 0.12.7, 29.11)
+Status: accepted, amended by 0009 (Pi-Host = upstream pi; profiles and propose tool are `slyyd` config / MCP tools) · Date: 2026-12-03 · Closes: C4, U-A2, I-14 · Source: slyy-mailr `docs/proposals/haven-v1.1-app-tools.md` (Mailr 0.12.7, 29.11)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0004 Slyyd lives in mySlyy/slyyd, extracted from host-core
 
-Status: accepted · Date: 2026-11-29 · Closes: U-C1, U-C3, U-C8, C5
+Status: accepted, amended by 0009 (size cap, upstream pi, RACP server in Rust) · Date: 2026-11-29 · Closes: U-C1, U-C3, U-C8, C5
 
 ## Context
 

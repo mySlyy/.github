@@ -8,7 +8,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | ID | Decision | Options / note | Owner | Blocks |
 | --- | --- | --- | --- | --- |
 | P3 | Form of Haven on mobile (path decided: through Haven, ADR 0003) | HavenKit inside each app, one device token shared via app-group Keychain (iOS) or a signature-protected service (Android) | Product | slyy-mo migration onto HavenKit |
-| U-C10 | Slyyd shape (decided 2026-12-05: DART = `slyyd` + upstream pi only; host-core part of `slyyd`; `slyyd` ≤ 1 MB; pi unmodified drop-in) vs ADR 0004 / architecture docs (workspace runners, Slyy Pi-Host with a TS RACP server, host-core 13.2 MB) | Amend ADR 0004: seed from host-core with history and slim it to the cap; port the TS RACP server to Rust; drive pi only via `--mode rpc`, `mcp.json`, `models.json` (`slyyd/spec.md` S1, S2) | Slyyd team | B3 seed |
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 
 ## Other open
@@ -34,9 +33,8 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | A3 | RC4 as admin plane | Replace or manage orchestrator; repo; one per customer or shared | Platform |
 | A4 | Orchestrator | K8s + Kata + operator (proposed) vs Nomad + Firecracker vs custom | Platform |
 | A5 | Mobile platforms first | iOS, Android, both | Product |
-| A6 | Tool-policy enforcement in Pi-Host | Record the harness exception as a decision | Core |
 | A7 | Latency targets | First token < 1.5 s p95 warm, < 2.5 s suspended | Core |
-| A8 | Inbox (letterbox) for async work and waking a DART without a client | Proposed in `architecture/dart.md`: one SQLite inbox per DART, Pi-Host dispatcher, org VM stores events and asks the operator to wake; depends on A4 | Core / Platform |
+| A8 | Inbox (letterbox) for async work and waking a DART without a client | Proposed in `architecture/dart.md`: one SQLite inbox per DART, `slyyd` dispatches pi runs, org VM stores events and asks the operator to wake; depends on A4 | Core / Platform |
 
 ## Closed
 
@@ -49,6 +47,7 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P2, P5, P6, P7, P14 | Haven ↔ Slyyd: WSS 443 `/v1/racp/ws`; pairs by `ppt1.` code as controller + approver, `pdt1.` bearer in OS keystore (DPoP v1.x); URL + SPKI pins (current + next) from QR; one Team ID, identity by signing identifier | 0005 |
 | P4 | RACP `completion/stream` / `delta` / `cancel`, classes fast + smart, idempotent | specs/001 |
 | U-C9 | Terminals: owner only; non-owner devices need the `terminal` scope, granted per device by the owner | 0007 |
+| U-C10, A6 | DART = `slyyd` (≤ 1 MB, host-core inside) + upstream pi, unmodified; tool policy outside pi (`--tools` allowlist, approval-gated MCP writes) | 0009 |
 | C4, U-A2 | App assistants: loop on Pi-Host, apps expose read-only tools and confirm writes (haven.v1.1 `assist/*`, `app_tools/call`); RACP session-scoped relayed tools in spec 002 | 0008 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.
