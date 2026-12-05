@@ -5,13 +5,13 @@
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
-sha256 = "0b89ab0010d157d4f9861a146b81f6a4e25c936a7255093ec693d20a80697920"
-source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...), plus Completion* (specs/001) and relayed-tool / proposal types (specs/002)"
+sha256 = "6fc2f36c3f3d443253d97406603059d8a29333109133f7be7c6eeb5bb3bc8549"
+source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...), plus Completion* (specs/001) and app-assistant types: relayed tools, tool/execute, proposal (specs/002)"
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
-sha256 = "6ea61ad92753756294832ded6f19a3da9aab67821ad609c8bf8ba8c36baa6708"
-source = "authored here"
+sha256 = "a5ce0f8085ca56733f37752da88c899fcaf1e51c127c20a09c99aabc10ee78fb"
+source = "authored here; socket table is macOS only since ADR 0011"
 
 # role: server | client
 [components.slyy-desktop]
@@ -38,24 +38,24 @@ uses = [
 
 [components.slyyd]
 repo = "mySlyy/slyyd"
-version = "unreleased"   # repo empty, public; code in slyy-desktop host-core gateway mode (ADR 0004)
+version = "unreleased"   # repo empty, public; seeded from slyy-desktop crates/host-core with history (ADR 0004, 0012)
 uses = [
-  { contract = "racp-v1", role = "server", note = "after seeding from host-core (B3)" },
+  { contract = "racp-v1", role = "server", note = "slyyd is the RACP server (Rust, ported from slyy-desktop packages/racp; ADR 0012); specs/001 and specs/002 land here (B3). Binary budget 1000 kB (ADR 0013)" },
 ]
 
 [components.slyy-haven]
 repo = "mySlyy/slyy-haven"
-version = "0.1.0"      # untagged
+version = "0.1.0"      # untagged; macOS only since ADR 0011
 uses = [
   { contract = "haven-v1", role = "server" },
-  { contract = "racp-v1", role = "client", note = "phase 3 built (link, pairing, chat/stream); racp.rs generated at the hub commit in contracts/hub_ref; specs/002 types from phase 4" },
+  { contract = "racp-v1", role = "client", vendored = "contracts/racp.v1.schema.json", note = "phase 3 shipped (PR #8, aca5367): WSS link, pairing, SPKI pins, reconnect; racp.rs generated at the hub commit in contracts/hub_ref. assist/* dispatch still missing (B4)" },
 ]
 
 [components.slyy-mailr]
 repo = "mySlyy/slyy-mailr"
-version = "0.11.9"   # tag v0.11.9 missing, latest tag v0.11.8
+version = "0.13.8"
 uses = [
-  { contract = "haven-v1", role = "client", note = "hand-written HavenClient, unchanged since 0.6.1; incompatible with havend today (C3)" },
+  { contract = "haven-v1", role = "client", vendored = "contracts/haven.v1.schema.json", note = "generated types (HavenV1.generated.swift) since 0.13.8 / #8; hub pin in contracts/hub_ref, verified in CI. Sends haven/initialize, assist/run, assist/cancel, assist/confirm and answers app_tools/call. Does NOT call grants/request yet (B2 remainder); waits for assist/* in Haven (B4)" },
 ]
 
 [components.shot]

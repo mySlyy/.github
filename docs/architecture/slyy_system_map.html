@@ -195,10 +195,22 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 
 <main id="page">
   <header id="page-header">
-    <p class="eyebrow" id="eyebrow">mySlyy · functional + technical spec · central reference · as of 30.11.2026</p>
+    <p class="eyebrow" id="eyebrow">mySlyy · functional + technical spec · <strong>dated snapshot</strong> · as of 30.11.2026</p>
     <h1 id="title">Slyy System Map</h1>
     <p class="lede" id="lede">How Mailr, Desktop, Shot, Office and mobile reach their user's DART: every app talks only to Haven, Haven talks only to Slyyd, and only Pi-Host calls the models. This page is the single analysis and reference: what the system must do, how it is built, which contracts it speaks, and every known place where the repos disagree with Haven's architecture.</p>
     <p class="note">Sources: hub <code>mySlyy/.github</code> (ADR 0001-0007, <code>contracts/</code>, <code>docs/unification/plan.md</code>, CRIE 2026-11-28/29), slyy-haven <code>main@369afcb</code>, slyy-mailr <code>main@62d84ec</code> (0.12.4), slyy-desktop <code>main@d43bcfb</code>, slyyd (empty). Hub <code>main@fb68bef</code> holds all architecture work of 29./30.11.</p>
+    <div id="superseded-banner" style="border:2px solid #b45309;background:#fffbeb;color:#7c2d12;border-radius:8px;padding:14px 16px;margin:16px 0;">
+      <p id="superseded-head" style="margin:0 0 8px;font-weight:700;">Snapshot of 30.11.2026 - no longer the current reference</p>
+      <p id="superseded-body" style="margin:0 0 8px;">This page was built from one set of commits and is kept for its analysis and diagrams, not for its status claims. Several have since changed. The living sources are <code>docs/components.md</code>, <code>docs/architecture/overview.md</code>, <code>docs/adr/</code>, <code>compat/matrix.toml</code> and the per-repo briefs in <code>docs/handoffs/</code>.</p>
+      <ul id="superseded-list" style="margin:0;padding-left:20px;">
+        <li>Haven's RACP link, pairing, SPKI pins and <code>chat/cancel</code> ship (PR #8); every "phase 3" pill below is stale. What is missing is <code>assist/*</code> dispatch.</li>
+        <li>Mailr is 0.13.8 with a generated haven.v1.1 client pinned to a hub commit, not 0.12.4 with a hand-written one. It does still not call <code>grants/request</code>.</li>
+        <li>The DART runs <code>slyyd</code> and upstream <code>pi</code> only; <code>slyyd</code> is the RACP server and credential authority (ADR 0012). Its binary budget is 1000 kB (ADR 0013).</li>
+        <li>slyy-desktop's Pi-Host is own code (fork parent vastsa/PI-Desktop) and stays desktop-side as the reference for <code>slyyd</code>; on the DART, <code>pi</code> is unmodified (ADR 0010).</li>
+        <li>v1 is macOS only: the Linux socket path and the planned Windows pipe (P18) are gone from the contract (ADR 0011).</li>
+      </ul>
+      <p id="superseded-foot" style="margin:8px 0 0;">Current cross-repo review: <code>docs/CRIE/2026-12-05_chain1_readiness.md</code>.</p>
+    </div>
   </header>
 
   <nav id="toc" aria-label="Contents">

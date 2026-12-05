@@ -12,7 +12,7 @@ Remote Agent Control Protocol: Haven, the desktop gateway build and slyy-mo ↔ 
 | `x-server-requests` | `approval/request`, `input/request`, `tool/execute` (typed: `ToolExecuteParams` / `ToolExecuteResult`, §9.4 + spec 002) |
 | `x-notifications` | `session/event`, `events/closed`, `notifications/initialized`, `completion/delta` |
 | `x-errors` | string codes in `error.data` (`RemoteError`), retriable flag, numeric `error.code` mapping |
-| `$defs` | 26 types unchanged from the TypeBox bundle at slyy-desktop `main@d43bcfb`, plus 6 `Completion*` (spec 001), plus 7 for app assistant runs (spec 002: `RelayedTool`, `SessionCreateAssistFields`, `TurnStartAssistFields`, `ToolContent`, `ToolExecuteParams`, `ToolExecuteResult`, `Proposal`; `ItemSummary.proposal`) |
+| `$defs` | 26 types unchanged from the TypeBox bundle at slyy-desktop `main@d43bcfb`, plus 6 `Completion*` (spec 001), plus 9 for app assistant runs (spec 002: `RelayedTool`, `ToolsAdvertiseParams`, `ToolsAdvertiseResult`, `ToolExecuteParams`, `ToolExecuteResult`, `ToolContent`, `SessionCreateAssistFields`, `TurnStartAssistFields`, `Proposal`; `ItemSummary.proposal`) |
 
 ## Rules
 
@@ -26,4 +26,4 @@ Remote Agent Control Protocol: Haven, the desktop gateway build and slyy-mo ↔ 
 
 - `METHOD_NOT_FOUND` and `TOOL_FAILED` are in code and here, missing in the spec §13 table.
 - Spec 001 `completion/*` is hub-only so far: no prose in spec 19, no code anywhere (B1, B3).
-- Spec 002: `session/create` agent / app / relayedTools / ephemeral, `turn/start` appContext and `Proposal` are hub-only; §9.4 has the `tool/execute` fields, but not the session-scoped relay from a controller device.
+- Spec 002: the controller profile of `tools/advertise`, `session/create` agent / app / ephemeral, `turn/start` appContext and `Proposal` are hub-only; §9.4 has the `tool/execute` fields and the owner profile only.

@@ -1,29 +1,52 @@
-# Handoff: Slyyd (DART gateway)
+# Brief: Slyyd (`slyyd`, the DART's server)
 
-As of 2026-11-29. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): created 2026-11-29, **public** (since 2026-11-29), empty. ADR 0004 accepted.
+Agent brief. As of 2026-12-05. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): public,
+created 2026-11-29, **still empty** (no commits). Licence will be LGPL-3.0-or-later once seeded
+(ADR 0010). The hub wins on anything cross-repo (ADR 0001).
 
-Functional spec (draft 2026-12-05, from what Haven and Mailr send): [`../slyyd/spec.md`](../slyyd/spec.md). Decided 2026-12-05: the DART runs only `slyyd` and upstream pi (unmodified, swappable); host-core is part of `slyyd`; `slyyd` ≤ 1 MB. host-core is 13.2 MB today and the RACP server is TypeScript in slyy-desktop, so the seed is slimmed and the server ported (U-C10).
+Functional spec (draft, from what Haven and Mailr actually send): [`../slyyd/spec.md`](../slyyd/spec.md).
 
-## State
+## What Slyyd is
 
-- No code in the repo yet. The gateway exists only as host-core gateway mode on slyy-desktop `slyy-desktop-main` (`3f767cc`), plus `apps/pi-host` as the agent runtime.
-- Planned modes of one binary: user (DART), steward, org, audit (`architecture/overview.md`).
-- Talks RACP v1 (server) to Haven; internal RPC to Pi-Host; mTLS to steward/org VMs; one-way audit to AUD.
+The DART runs exactly two processes: **`slyyd`** and upstream **`pi`** (ADR 0012, U-C10).
+`slyyd` is the front door (TLS, RACP-WS upgrade checks, throttle), the **RACP v1 server**, the
+DART's only credential authority (devices, pairing, secrets), policy and approvals, metering,
+audit, and on loopback the model gateway and the MCP tool server for `pi`. `pi` is unmodified,
+pinned and swappable; `slyyd` drives it only through `--mode rpc`, `mcp.json` and `models.json`.
+Steward, org and audit modes are deferred and not assumed to be this binary.
 
-## Conflicts this repo raises
+## Where the code is today (slyy-desktop, reference only)
 
-| ID | Conflict | Proposal |
+| Part | Where | Becomes |
 | --- | --- | --- |
-| U-C1 | Visibility | Decided: public (ADR 0004) |
-| U-C2 | RACP authoring: ADR 0002 makes the TypeBox in slyy-desktop the producer; the server moves to Slyyd | Decided: authored in the hub (ADR 0006); Slyyd generates Rust types from it |
-| U-C9 | Terminals for non-owner devices (Haven, phones pair as controller) | Decided: owner only; per-device `terminal` scope granted by owner, logged (ADR 0007) |
-| U-C3 | Desktop ADR 0004 "no gateway in MVP" and 0011 "no network port" | Superseded for Slyyd by ADR 0004 (hub) + P5 |
+| Front door | `crates/host-core/src/gateway/` (~1,100 lines): `handshake.rs` ~380 (pure functions over the request head; path, subprotocol, bearer shape ≤ 256 B, Origin allowlist, `Host` match, `/healthz`, no credential in the URL; **its tests are the front door's specification**), `relay.rs` ~200, `config.rs` ~200, `throttle.rs` ~80, `mod.rs` ~240, `tests.rs` ~300 | Kept with history; only `mod.rs` and `relay.rs` rewritten (threads, `haven-core`), `relay.rs` hands frames to the in-process RACP server (ADR 0013 §7) |
+| host-core rest | SQLite, secrets (AES-256-GCM), permissions, audit, usage; 12.8–13.2 MB release binary | Seeded with history, slimmed: desktop-only modules out, deps replaced (ADR 0013) |
+| RACP server | TypeScript: `packages/racp` (51 ops, `server.ts`, `operations.ts`), `packages/agent-host`, `apps/pi-host` | **Ported to Rust** in `slyyd`; code and tests are the behavioural reference (ADR 0012) |
+| Agent runtime | `packages/agent-runtime`, `pi` patches | Dropped on the DART: upstream `pi` instead |
 
-## First steps (after U-A3 is merged)
+## Constraints that shape every decision
 
-1. Pending U-C10: seed `slyyd` from host-core with history (`git filter-repo`), then slim it under the 1 MB gate (no tokio, rustls / ring, bundled SQLite, serde_json; desktop-only modules out). Port the RACP server from slyy-desktop's TypeScript; drive upstream pi only through its public interfaces.
-2. Decide the split: desktop-local concerns (window state, keyboard, computer use, data relocation) stay in slyy-desktop; gateway, RACP server, sessions, audit, schedules, secrets, egress proxy go to Slyyd. Shared crates via git dependency, not a third copy.
-3. One DART image = `slyyd` + upstream pi (pinned version, unmodified). No Slyy code inside pi.
-4. CI: vendored RACP schema checked by hash against `compat/matrix.toml`.
-5. Spec 19 (RACP prose) moves here from slyy-desktop with the seed.
-6. Build what hub decisions add: `completion/stream|cancel` handler in Pi-Host with idempotency, 4 streams per device, metering per `app` (specs/001); SPKI current + next key, key-keeping renewal, rotation notice (ADR 0005); per-device `terminal` scope (ADR 0007); spec 002 session-scoped relayed tools for controller devices and the Pi-Host agent profile `mailr` with a propose tool (ADR 0008).
+1. **≤ 1000 kB** (ADR 0013; plan ~850 KB in `slyyd/spec.md` Size budget). CI size gate from day one.
+2. **No async runtime, no Rust TLS stack, no bundled SQLite.** `tokio`, `tokio-rustls`,
+   `tokio-tungstenite`, `futures-util`, `rustls`, `ring`, `serde_json`, `rusqlite`, `reqwest`,
+   `regex`, `mimalloc` banned in `deny.toml`. Threads; OS `libssl` and `libsqlite3` via `dlopen`;
+   `crates/haven-core` from slyy-haven as a pinned git dependency for JSON, HTTP, WS and crypto.
+3. **Stable SPKI** for the server key, or Haven's `spki` / `spki_next` pins stop matching (ADR 0005).
+   Server-side TLS configuration is the highest-risk code here: fuzz target and an integration test
+   against a real client before it carries traffic.
+
+## Build order (B3)
+
+1. **Measure first.** Build the gateway as-is in its own crate and record the release size in ADR 0013.
+2. Seed with history (`git filter-repo` on a fresh slyy-desktop clone) from `crates/host-core`; slim it under the gate. Blame must survive.
+3. Front door: keep `handshake.rs`, `config.rs`, `throttle.rs`; rewrite the I/O layers.
+4. RACP server in Rust (port), then specs/001 `completion/stream|cancel` (Haven's `chat/stream` uses it) with idempotency, 4 streams per device, metering per `app`.
+5. `pi` supervisor + RPC mapping (`slyyd/spec.md` P), MCP server, specs/002 (`tools/advertise` controller profile, `tool/execute`, proposals, approvals), agent profile `mailr` with a propose tool and no terminal tools (ADR 0007).
+6. CI: vendor `racp.v1.schema.json` + `hub_ref`, `gen_contracts.py verify`, `deny.toml`, size gate at 1000 kB, `LICENSE` (LGPL-3.0-or-later), the slyyd row in `compat/matrix.toml`. Spec 19 (RACP prose) moves here from slyy-desktop with the seed.
+
+## Decided elsewhere, binding here
+
+ADR 0003 (all clients through Haven) · 0004 (own repo, seeded from host-core; amended by 0012) ·
+0005 (endpoint, pairing, SPKI pins, controller + approver roles) · 0007 (no `terminal` scope by
+default; enforced by `slyyd`, which holds the device records) · 0010 (licence; `pi` never edited) ·
+0012 (DART = `slyyd` + upstream `pi`) · 0013 (≤ 1000 kB) · specs/001 · specs/002.

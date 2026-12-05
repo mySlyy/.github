@@ -74,7 +74,7 @@
       "profile": "v1",
       "mutation": true,
       "params": "spec 19 §7 fields + SessionCreateAssistFields",
-      "spec": "§7; hub specs/002 adds agent, app, relayedTools, ephemeral (R1-R3, R8, R9)"
+      "spec": "§7; hub specs/002 adds agent, app, ephemeral (rules 8, 11, 12)"
     },
     "session/attach": {
       "role": "viewer",
@@ -167,9 +167,12 @@
       "spec": "§10"
     },
     "tools/advertise": {
-      "role": "owner",
+      "role": "controller",
       "profile": "v1",
-      "mutation": true
+      "mutation": true,
+      "params": "ToolsAdvertiseParams",
+      "result": "ToolsAdvertiseResult",
+      "spec": "hub specs/002. Two profiles by role: owner relays its own MCP and plugin tools (spec 19 §9.4, unchanged); controller relays one app run's tools, names <agent>__<tool> matching the session's agent profile, only from the connection that created the session, dropped when the turn ends. All or nothing: one bad name rejects the set (INVALID_ARGUMENT); a name taken by a Host or data-source tool is CONFLICT. Frozen at turn/start."
     },
     "session/revoke": {
       "role": "owner",
@@ -351,7 +354,7 @@
     "tool/execute": {
       "params": "ToolExecuteParams",
       "result": "ToolExecuteResult",
-      "spec": "§9.4 relayed tool execution; hub specs/002 R3, R4, R10 (session-scoped relayed tools of a controller device). Haven answers METHOD_NOT_FOUND before phase 4"
+      "spec": "§9.4 relayed tool execution; hub specs/002 for the controller profile. Host permission decision precedes the relay; deadline is the tool's own timeout (default 30 s); no answer or a gone connection fails the tool with TOOL_FAILED and the turn continues; never retried on another connection."
     }
   },
   "x-notifications": {
@@ -3283,7 +3286,7 @@
     },
     "RelayedTool": {
       "type": "object",
-      "description": "hub specs/002: a tool one app answers for one session, relayed through the creating connection. Same limits as haven.v1.1 AppTool. inputSchema: JSON Schema object, <= 16 KiB serialized.",
+      "description": "hub specs/002: a tool one app answers, advertised for one session (controller profile of tools/advertise). Name and description limits equal haven.v1.1 AppTool; the <agent> part must equal the session's agent. inputSchema: JSON Schema object, <= 8 KiB serialized.",
       "required": [
         "name",
         "description",
@@ -3299,14 +3302,135 @@
           "maxLength": 2048
         },
         "inputSchema": {
-          "type": "object"
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolsAdvertiseParams": {
+      "type": "object",
+      "required": [
+        "context",
+        "sessionId",
+        "tools"
+      ],
+      "properties": {
+        "context": {
+          "type": "object",
+          "required": [
+            "requestId",
+            "idempotencyKey"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "traceparent": {
+              "type": "string"
+            }
+          }
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/RelayedTool"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolsAdvertiseResult": {
+      "type": "object",
+      "required": [
+        "tools"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolExecuteParams": {
+      "type": "object",
+      "description": "Server request tool/execute (spec 19 §9.4), sent only on the connection that advertised the tool (tools/advertise, owner or controller profile). args are the agent's, untrusted.",
+      "required": [
+        "executionId",
+        "sessionId",
+        "turnId",
+        "toolCallId",
+        "toolName",
+        "args"
+      ],
+      "properties": {
+        "executionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turnId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolCallId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolExecuteResult": {
+      "type": "object",
+      "description": "Answer to tool/execute, <= Limits.maxFrameBytes. A failing tool is a result with isError=true. Haven maps it 1:1 from haven.v1.1 AppToolsCallResult {content, is_error}.",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolContent"
+          }
+        },
+        "isError": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
     },
     "SessionCreateAssistFields": {
       "type": "object",
-      "description": "hub specs/002: optional fields added to session/create params (spec 19 §7). agent is a request (R1); app is metering only (R9); ephemeral sessions are hidden from other devices' session/list (R8).",
+      "description": "hub specs/002: optional fields added to session/create params (spec 19 §7). agent: the agent profile (slyyd config, run by pi), a request slyyd checks against what the app key may run (rule 11); app: haven.v1 app key, metering only (rule 8); ephemeral: hidden from other devices' session/list (rule 12).",
       "properties": {
         "agent": {
           "type": "string",
@@ -3315,13 +3439,6 @@
         "app": {
           "type": "string",
           "minLength": 1
-        },
-        "relayedTools": {
-          "type": "array",
-          "maxItems": 32,
-          "items": {
-            "$ref": "#/$defs/RelayedTool"
-          }
         },
         "ephemeral": {
           "type": "boolean"
@@ -3359,66 +3476,9 @@
       },
       "additionalProperties": true
     },
-    "ToolExecuteParams": {
-      "type": "object",
-      "description": "Server request tool/execute (spec 19 §9.4). Sent only on the connection that advertised the tool (tools/advertise) or created the session with relayedTools (hub specs/002). args are the agent's, untrusted.",
-      "required": [
-        "executionId",
-        "sessionId",
-        "turnId",
-        "toolCallId",
-        "toolName",
-        "args"
-      ],
-      "properties": {
-        "executionId": {
-          "type": "string",
-          "minLength": 1
-        },
-        "sessionId": {
-          "type": "string",
-          "minLength": 1
-        },
-        "turnId": {
-          "type": "string",
-          "minLength": 1
-        },
-        "toolCallId": {
-          "type": "string",
-          "minLength": 1
-        },
-        "toolName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "args": {
-          "type": "object"
-        }
-      },
-      "additionalProperties": false
-    },
-    "ToolExecuteResult": {
-      "type": "object",
-      "description": "Answer to tool/execute, <= Limits.maxFrameBytes. A failing tool is a result with isError=true; no answer within the timeout (spec 002 R4: 30 s for app tools) fails the call with TOOL_FAILED.",
-      "required": [
-        "result"
-      ],
-      "properties": {
-        "result": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ToolContent"
-          }
-        },
-        "isError": {
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false
-    },
     "Proposal": {
       "type": "object",
-      "description": "hub specs/002 R6: output of the profile's propose tool, carried on item.completed. Never applied by the agent; the app shows it and the user decides. draft: body, subject?, to?, cc?. event: title, start, end?, allDay?, location?, attendees?, video?, notes? (ISO 8601). Writes are not proposals: they are approval.requested (R7). Haven maps fields 1:1 to haven.v1.1 Proposal (snake_case, kind -> type).",
+      "description": "hub specs/002 rule 13: output of the profile's propose tool, carried on item.completed. Never applied by the agent; the app shows it and the user decides. draft: body, subject?, to?, cc?. event: title, start, end?, allDay?, location?, attendees?, video?, notes? (ISO 8601). Writes are not proposals: they are approval.requested (rule 14). Haven maps fields 1:1 to haven.v1.1 Proposal (snake_case, kind -> type).",
       "required": [
         "id",
         "kind"

@@ -12,11 +12,12 @@ Source of truth: git (ADR 0001). claude.ai pages are drafting canvases; a design
 | `docs/architecture/` | System overview, DART, client conduit (Haven), security + MITM risk | Architecture |
 | `docs/adr/` | Cross-repo decisions, numbered `NNNN_title.md` | Architecture |
 | `docs/decisions_open.md` | One register of open design decisions (P-, C-, A- IDs) | Architecture |
+| `CLAUDE.md` | How to work in this repo: hub-first rule, where things go, the contract gates | Architecture |
 | `docs/components.md` | Every repo: role, artefact, version, docs location | Architecture |
 | `docs/glossary.md` | One name per thing | Architecture |
 | `docs/CRIE/` | Conflict / redundancy / integration reviews | Architecture |
 | `docs/unification/` | Plan to unify Mailr, Desktop, Slyyd, Haven (phase A architecture, phase B code) | Architecture |
-| `docs/handoffs/` | Per-repo state handed to the unified session; removed after phase B | Architecture |
+| `docs/handoffs/` | Per-repo agent briefs: what is built, what is not, repo rules, build commands; removed after phase B | Architecture |
 | `contracts/` | Wire contracts shared by apps and DART: RACP v1, haven.v1 | Protocol owners (see `contracts/README.md`) |
 | `compat/matrix.toml` | Which component version speaks which contract version | Release owners |
 | `specs/` | Cross-cutting specs, numbered `NNN_title.md` | Architecture |
@@ -41,4 +42,18 @@ Source of truth: git (ADR 0001). claude.ai pages are drafting canvases; a design
 
 See `docs/sources.md` for which claude.ai pages were folded into which files.
 
-Checks: `python3 scripts/check_contracts.py`
+## Current focus
+
+Chain #1: Mailr → Haven → `slyyd` → `pi`, one `assist/run` with one `app_tools/call` round trip
+(ADR 0008). Mailr and Haven's link are built; Slyyd's repo is still empty. Order and state:
+`docs/unification/plan.md`. What is actually built versus what older docs claim:
+`docs/CRIE/2026-12-05_chain1_readiness.md`.
+
+## Checks
+
+```sh
+python3 scripts/check_contracts.py     # paths, hashes, matrix consistency
+```
+
+Plus the generator determinism gate in `.github/workflows/contracts.yml`. Read `CLAUDE.md` before
+editing a contract.
