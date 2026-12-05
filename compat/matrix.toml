@@ -1,12 +1,12 @@
 # Compatibility matrix: which component version speaks which contract version.
 # Update the row in the same PR / release that changes a component's contract use.
 # Checked by scripts/check_contracts.py (paths exist, hashes match).
-# As of 2026-11-29.
+# As of 2026-12-05.
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
-sha256 = "ba7f0e42d90788eb3cd1fd63cb19fff5b7fad7202f051b3e562e42f8e1a2aa52"
-source = "authored here (ADR 0006); $defs unchanged from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...)"
+sha256 = "0b89ab0010d157d4f9861a146b81f6a4e25c936a7255093ec693d20a80697920"
+source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...), plus Completion* (specs/001) and relayed-tool / proposal types (specs/002)"
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
@@ -48,7 +48,7 @@ repo = "mySlyy/slyy-haven"
 version = "0.1.0"      # untagged
 uses = [
   { contract = "haven-v1", role = "server" },
-  { contract = "racp-v1", role = "client", note = "phase 3, not built" },
+  { contract = "racp-v1", role = "client", note = "phase 3 built (link, pairing, chat/stream); racp.rs generated at the hub commit in contracts/hub_ref; specs/002 types from phase 4" },
 ]
 
 [components.slyy-mailr]

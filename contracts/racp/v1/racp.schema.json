@@ -72,7 +72,9 @@
     "session/create": {
       "role": "controller",
       "profile": "v1",
-      "mutation": true
+      "mutation": true,
+      "params": "spec 19 §7 fields + SessionCreateAssistFields",
+      "spec": "§7; hub specs/002 adds agent, app, relayedTools, ephemeral (R1-R3, R8, R9)"
     },
     "session/attach": {
       "role": "viewer",
@@ -106,7 +108,8 @@
       "role": "controller",
       "profile": "v1",
       "mutation": true,
-      "spec": "§7.3; admission result with Turn + Cursor, not the model answer"
+      "spec": "§7.3; admission result with Turn + Cursor, not the model answer. hub specs/002 adds appContext",
+      "params": "spec 19 §7.3 fields + TurnStartAssistFields"
     },
     "turn/get": {
       "role": "viewer",
@@ -346,7 +349,9 @@
       "spec": "§9"
     },
     "tool/execute": {
-      "spec": "§9.4 relayed tool execution"
+      "params": "ToolExecuteParams",
+      "result": "ToolExecuteResult",
+      "spec": "§9.4 relayed tool execution; hub specs/002 R3, R4, R10 (session-scoped relayed tools of a controller device). Haven answers METHOD_NOT_FOUND before phase 4"
     }
   },
   "x-notifications": {
@@ -1082,7 +1087,10 @@
         "agentName": {
           "type": "string"
         },
-        "content": {}
+        "content": {},
+        "proposal": {
+          "$ref": "#/$defs/Proposal"
+        }
       }
     },
     "SessionSnapshot": {
@@ -3269,6 +3277,213 @@
       "properties": {
         "cancelled": {
           "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RelayedTool": {
+      "type": "object",
+      "description": "hub specs/002: a tool one app answers for one session, relayed through the creating connection. Same limits as haven.v1.1 AppTool. inputSchema: JSON Schema object, <= 16 KiB serialized.",
+      "required": [
+        "name",
+        "description",
+        "inputSchema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}__[a-z][a-z0-9_]{0,63}$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "inputSchema": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SessionCreateAssistFields": {
+      "type": "object",
+      "description": "hub specs/002: optional fields added to session/create params (spec 19 §7). agent is a request (R1); app is metering only (R9); ephemeral sessions are hidden from other devices' session/list (R8).",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "app": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relayedTools": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/RelayedTool"
+          }
+        },
+        "ephemeral": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TurnStartAssistFields": {
+      "type": "object",
+      "description": "hub specs/002: optional field added to turn/start params (spec 19 §7.3). appContext is untrusted data, <= Limits.maxPromptBytes serialized.",
+      "properties": {
+        "appContext": {
+          "type": "object"
+        }
+      }
+    },
+    "ToolContent": {
+      "type": "object",
+      "description": "One part of a relayed tool result. Only text so far (spec 002 O3: images).",
+      "required": [
+        "type",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "text"
+            }
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ToolExecuteParams": {
+      "type": "object",
+      "description": "Server request tool/execute (spec 19 §9.4). Sent only on the connection that advertised the tool (tools/advertise) or created the session with relayedTools (hub specs/002). args are the agent's, untrusted.",
+      "required": [
+        "executionId",
+        "sessionId",
+        "turnId",
+        "toolCallId",
+        "toolName",
+        "args"
+      ],
+      "properties": {
+        "executionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turnId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolCallId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolExecuteResult": {
+      "type": "object",
+      "description": "Answer to tool/execute, <= Limits.maxFrameBytes. A failing tool is a result with isError=true; no answer within the timeout (spec 002 R4: 30 s for app tools) fails the call with TOOL_FAILED.",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolContent"
+          }
+        },
+        "isError": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Proposal": {
+      "type": "object",
+      "description": "hub specs/002 R6: output of the profile's propose tool, carried on item.completed. Never applied by the agent; the app shows it and the user decides. draft: body, subject?, to?, cc?. event: title, start, end?, allDay?, location?, attendees?, video?, notes? (ISO 8601). Writes are not proposals: they are approval.requested (R7). Haven maps fields 1:1 to haven.v1.1 Proposal (snake_case, kind -> type).",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "draft"
+            },
+            {
+              "type": "string",
+              "const": "event"
+            }
+          ]
+        },
+        "body": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "allDay": {
+          "type": "boolean"
+        },
+        "location": {
+          "type": "string"
+        },
+        "attendees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "video": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
         }
       },
       "additionalProperties": false
