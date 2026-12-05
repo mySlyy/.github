@@ -94,4 +94,4 @@ Haven-only methods (`grants/decide`, `grants/revoke`, `config/*`, `link/pair`, `
 | --- | --- | --- |
 | 1 | hub | this spec; `specs/README.md` component table: Haven client per consumer repo |
 | 2 | slyy-mailr | client per this spec (≤ 50 KB compiled, no Codable for wire types): add G1–G4, `chat/stream`, S8, T2 timeouts; conformance CI |
-| 3 | slyy-haven | publish a debug `havend` artifact for consumer CI; keep `havend` tests aligned |
+| 3 | slyy-haven | publish a debug `havend` artifact for consumer CI; keep `havend` tests aligned. Done 2026-12-05 (slyy-haven #10): artifact `havend-debug-macos-arm64` from every CI run (use latest green `main`), smoke `scripts/smoke_debug_havend.py`, how-to in slyy-haven README |
