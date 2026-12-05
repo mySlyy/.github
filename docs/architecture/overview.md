@@ -57,7 +57,7 @@ Decided (ADR 0003): every client (Mobile, Desktop, Mailr, Shot, Slyy Office) rea
 | --- | --- | --- | --- | --- | --- |
 | Slyy Desktop | App on macOS, Windows, Linux | Electron + React; gateway build on its own branch, local-only build on `main` | Haven (opaque RACP pass-through) | Local cache | Per device |
 | Mailr, Shot, Slyy Office (planned) | Native apps | Swift (Office: future) | Haven (haven.v1) | Own mail credentials and OAuth (Mailr) | Per device |
-| Slyy Haven | Local daemon + tray app | Rust (havend), AppKit / Win32 | Apps (local socket); Slyyd (RACP v1, WSS 443) | Grants, config; no secrets | Per device |
+| Slyy Haven | Local daemon + CLI (no tray, ADR 0009) | Rust (havend) | Apps (local socket); Slyyd (RACP v1, WSS 443) | Grants, config; no secrets | Per device |
 | Mobile apps | iOS / Android apps | SwiftUI, Kotlin Compose; HavenKit embedded (RACP types from `contracts/racp`) | Its DART through HavenKit | Shared device credential in app-group Keychain / Keystore (P3), small cache | Per device |
 | Edge router | Stateless service | Layer-4 TLS proxy by SNI | Clients in, DARTs out (passthrough); orchestrator to wake a VM | Nothing; routes from orchestrator | Replicas |
 | Slyyd (user mode) | Process in DART | Rust, host-core in gateway mode | Clients (RACP v1); Pi-Host (internal); org VM (mTLS); sources via egress proxy and SQL / SMB broker | SQLite, user space graph, source credentials, pending approvals, audit log | One DART per user |

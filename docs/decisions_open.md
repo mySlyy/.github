@@ -28,7 +28,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P19 | Trademark "Slyy Haven" | EU + US, classes 9, 42 | Legal |
 | P20 | Version skew with the DART | Accept one RACP version behind / ahead during rings; enforce via `compat/matrix.toml` | Slyyd team / Haven |
 | P21 | Filtering client data before it reaches the DART | Size / schema limits, secret / PII patterns, injection markers, malware in synced files | Product / security |
-| P22 | Haven tray app build and scope | AppKit NSStatusItem ~160 KB; Win32 tray pulls Windows work forward | Haven |
 | A1 | Promoting artifacts built from source data | Proposed: lineage shown, steward decides; alt: free, or only if all members can read sources | Product |
 | A2 | Extension hub hub.slyy.ai | Who publishes; artifact hosting; keep upstream plugins.aiuo.net? | Platform |
 | A3 | RC4 as admin plane | Replace or manage orchestrator; repo; one per customer or shared | Platform |
@@ -50,5 +49,6 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | P4 | RACP `completion/stream` / `delta` / `cancel`, classes fast + smart, idempotent | specs/001 |
 | U-C9 | Terminals: owner only; non-owner devices need the `terminal` scope, granted per device by the owner | 0007 |
 | C4, U-A2 | App assistants: loop on Pi-Host, apps expose read-only tools and confirm writes (haven.v1.1 `assist/*`, `app_tools/call`); RACP session-scoped relayed tools in spec 002 | 0008 |
+| P22 | No Haven tray app; macOS ships `havend` alone (signed, notarized, self-installing launch agent), consent via CLI | 0009 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.

@@ -425,7 +425,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
       <div>
         <h3>Components</h3>
         <ol class="spec">
-          <li><b>T-1 Haven (havend).</b> Rust, stable, dependency-free core (own JSON, JSON-RPC, HTTP/1.1, SSE; fuzzed). Banned crates: tokio, hyper, reqwest, rustls, serde_json, rusqlite. Size gate 512 KB today, target ~825 KB with AppKit tray. Thread per connection.
+          <li><b>T-1 Haven (havend).</b> Rust, stable, dependency-free core (own JSON, JSON-RPC, HTTP/1.1, SSE; fuzzed). Banned crates: tokio, hyper, reqwest, rustls, serde_json, rusqlite. Size gate 512 KB; macOS ships havend alone, no tray (ADR 0009). Thread per connection.
             <ol><li>State: grants and config as JSON, mode 0600. Secrets: none, except its own device token after ADR 0005.</li>
                 <li>CLI: <code>havend status | grants list|approve|deny | config slyyd</code>; <code>haven pair &lt;code&gt;</code> planned.</li></ol></li>
           <li><b>T-2 Slyyd.</b> Rust gateway in the DART, one binary with modes user / steward / org / audit. Repo <code>mySlyy/slyyd</code> (public, empty), seeded from slyy-desktop <code>crates/host-core</code> with history (ADR 0004). Owns SQLite, audit, schedules, secrets, egress proxy, RACP server, metering per app.</li>
