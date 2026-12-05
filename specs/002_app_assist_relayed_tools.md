@@ -1,27 +1,30 @@
 # 002 App assistant runs with session-scoped relayed tools
 
-Status: draft · Date: 2026-12-05 · Implements: ADR 0008 §6–7 · Chain: Mailr → Haven → `slyyd` → pi (upstream, unmodified) · Requirements: `docs/slyyd/spec.md` A1–A8, W1–W3, P4 · Schema change: on acceptance, same PR
+Status: draft · Date: 2026-12-05 · Implements: ADR 0008 §6–7 · Chain: Mailr → Haven → `slyyd` → pi (upstream, unmodified) · Requirements: `docs/slyyd/spec.md` A1–A8, W1–W3, P4 · Schema: `contracts/racp/v1` (`$defs` below, this PR)
 
 ## Why
 
-ADR 0008 runs app assistants in the DART. An app (first: Mailr) sends a prompt, its context and the read-only tools it answers itself. RACP v1 lacks: agent profile and app key on `session/create`; tools scoped to one session from a controller device (`tools/advertise` is owner-only and Host-wide); a defined `tool/execute` server request (§9.4 has no params).
+ADR 0008 runs app assistants in the DART. An app (first: Mailr) sends a prompt, its context and the read-only tools it answers itself. RACP v1 lacks: agent profile and app key on `session/create`; tools scoped to one session from a controller device (`tools/advertise` is owner-only and Host-wide); a typed `tool/execute` server request (§9.4 has the fields in prose only, and only for owner-advertised tools).
 
 ## Operations (RACP v1, minor addition)
 
 | Op | Kind | Role | Params → Result |
 | --- | --- | --- | --- |
-| `session/create` | method, mutation | controller | `+ agent?: string, app?: string, relayedTools?: RelayedTool[] (≤ 32), ephemeral?: boolean` → `{session}` |
-| `turn/start` | method, mutation | controller | `+ appContext?: object (≤ maxPromptBytes, untrusted)` → unchanged |
-| `tool/execute` | server request | to the creating connection only | `ToolExecuteParams` → `ToolExecuteResult` |
+| `session/create` | method, mutation | controller | `+ SessionCreateAssistFields {agent?, app?, relayedTools?: RelayedTool[] (≤ 32), ephemeral?}` → `{session}` |
+| `turn/start` | method, mutation | controller | `+ TurnStartAssistFields {appContext?: object (≤ maxPromptBytes, untrusted)}` → unchanged |
+| `tool/execute` | server request | to the creating connection only | `ToolExecuteParams` → `ToolExecuteResult` (§9.4 field names) |
 | `approval/respond` | method | approver | unchanged; app proposals use `decision: "allow-once"` |
 | `session/event` | notification | viewer | existing kinds; `item.completed` gains `proposal?: Proposal` |
 
 ```jsonc
-// $defs additions
-"RelayedTool":       { "name": "^[a-z][a-z0-9_]*__[a-z][a-z0-9_]*$", "description": "string ≤ 1024", "inputSchema": "JSON Schema object ≤ 16 KiB" },
-"ToolExecuteParams": { "sessionId": "string", "turnId": "string", "toolCallId": "string", "name": "string", "arguments": "object" },
-"ToolExecuteResult": { "content": [{ "type": "text", "text": "string" }], "isError?": "boolean" },
-"Proposal":          { "id": "string", "kind": "draft | event", "data": "object (draft: body, subject?, to?, cc?; event: title, start, end?, video?)" }
+// $defs additions (contracts/racp/v1/racp.schema.json); limits match haven.v1.1 AppTool / Proposal
+"RelayedTool":               { "name": "^[a-z][a-z0-9_]{0,31}__[a-z][a-z0-9_]{0,63}$", "description": "string ≤ 2048", "inputSchema": "object (≤ 16 KiB)" },
+"SessionCreateAssistFields": { "agent?": "^[a-z][a-z0-9_]{0,31}$", "app?": "string", "relayedTools?": "RelayedTool[] ≤ 32", "ephemeral?": "boolean" },
+"TurnStartAssistFields":     { "appContext?": "object" },
+"ToolExecuteParams":         { "executionId", "sessionId", "turnId", "toolCallId", "toolName": "string", "args": "object" },   // §9.4
+"ToolExecuteResult":         { "result": "ToolContent[] ({type: text, text})", "isError?": "boolean" },                       // §9.4 { result, isError }
+"Proposal":                  { "id", "kind": "draft | event", "body?", "subject?", "to?", "cc?", "title?", "start?", "end?", "allDay?", "location?", "attendees?", "video?", "notes?" },
+"ItemSummary":               { "+ proposal?": "Proposal" }
 ```
 
 ## Rules
@@ -44,7 +47,7 @@ ADR 0008 runs app assistants in the DART. An app (first: Mailr) sends a prompt, 
 | haven.v1.1 | RACP | pi (slyyd P4) |
 | --- | --- | --- |
 | `assist/run {agent, prompt, context?, tools?}` → `{run_id}` | `session/create {agent, app, relayedTools, ephemeral: true}` + `turn/start {prompt, appContext}`; `run_id` = `turnId` | spawn `pi --mode rpc` with the profile; `prompt` |
-| `app_tools/call {run_id, name, arguments}` → `{content, is_error?}` | answer to `tool/execute` | MCP `tools/call` on slyyd's server |
+| `app_tools/call {run_id, name, arguments}` → `{content, is_error?}` | `tool/execute {toolName, args}` → `{result: content, isError}` | MCP `tools/call` on slyyd's server |
 | `assist/event text` / `step` | `item.delta` / `tool.progress`, `item.started` | `message_update` / `tool_execution_*` |
 | `assist/event source` | `item.completed` with sources | tool results with citations |
 | `assist/event proposal` draft / event | `item.completed {proposal}` | propose MCP tool call |
@@ -72,7 +75,7 @@ ADR 0008 runs app assistants in the DART. An app (first: Mailr) sends a prompt, 
 
 | Step | Repo | Work |
 | --- | --- | --- |
-| 1 | hub | `$defs` + `x-methods` / `x-server-requests` above; hash in `compat/matrix.toml` |
+| 1 | hub | `$defs` + `x-methods` / `x-server-requests` above; hash in `compat/matrix.toml` (done, this PR) |
 | 2 | all (B1) | regenerate types |
 | 3 | slyyd (B3) | R1–R9, MCP server for relayed + propose tools, profile `mailr`, P4 mapping |
 | 4 | slyy-haven (B4, phase 4) | `assist/*`, `app_tools/call`, R10; `assist` capability |
