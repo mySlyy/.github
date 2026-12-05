@@ -7,7 +7,7 @@ HEAD `6634bcd`, version 0.13.8. The hub wins on anything cross-repo (ADR 0001).
 ## Why it matters right now
 
 Mailr is the finished end of chain #1 and is **idle, waiting on the other three links**. Its own
-spec says so: *"Ask Haven waits for haven.v1.1 (`assist/run`) in Haven and Pi-Host."* Until Haven
+spec says so: *"Ask Haven waits for haven.v1.1 (`assist/run`) in Haven and Pi-Host."* (In the DART that is `slyyd` driving upstream `pi`, ADR 0012.) Until Haven
 dispatches `assist/*`, every run fails `-32601` and the UI says "Ask Haven is not available yet."
 
 ## Haven integration, as built

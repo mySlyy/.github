@@ -1,6 +1,6 @@
 # 0003 All clients reach the DART only through Haven
 
-Status: accepted · Date: 2026-11-28 · Closes: P1, C1, C2 (P3 narrowed)
+Status: accepted, amended by 0012 (in the DART, Slyyd's peer is upstream `pi` driven by `slyyd`, and `slyyd` calls the LLM providers; read "Pi-Host" below that way) · Date: 2026-11-28 · Closes: P1, C1, C2 (P3 narrowed)
 
 ## Context
 
