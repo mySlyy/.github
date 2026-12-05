@@ -1,6 +1,6 @@
 # Open design decisions
 
-One register for all repos. Close an ID by merging an ADR that names it. As of 2026-12-03.
+One register for all repos. Close an ID by merging an ADR that names it. As of 2026-12-05.
 IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` conflicts found in the CRIE review of 2026-11-28, `U-C` in the unification CRIE of 2026-11-29. Work items U-A / B: `unification/plan.md`.
 
 ## Blocking (decide first)
@@ -8,6 +8,7 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | ID | Decision | Options / note | Owner | Blocks |
 | --- | --- | --- | --- | --- |
 | P3 | Form of Haven on mobile (path decided: through Haven, ADR 0003) | HavenKit inside each app, one device token shared via app-group Keychain (iOS) or a signature-protected service (Android) | Product | slyy-mo migration onto HavenKit |
+| U-C10 | Where Slyyd's RACP server lives: ADR 0004 seeds from `crates/host-core`, but the RACP server, pairing and devices are TypeScript in pi-host | Recommended: seed both as built, port to Rust only if measured (`slyyd/spec.md` S1); amends ADR 0004 | Slyyd team | B3 seed |
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 
 ## Other open

@@ -2,6 +2,8 @@
 
 As of 2026-11-29. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): created 2026-11-29, **public** (since 2026-11-29), empty. ADR 0004 accepted.
 
+Functional spec (draft 2026-12-05, from what Haven and Mailr send): [`../slyyd/spec.md`](../slyyd/spec.md). Finding: the RACP server, pairing and device registry are TypeScript (`packages/racp`, `agent-host`, `apps/pi-host`); host-core `--gateway` is only the TLS front door. Seeding from `crates/host-core` alone misses them (open decision U-C10).
+
 ## State
 
 - No code in the repo yet. The gateway exists only as host-core gateway mode on slyy-desktop `slyy-desktop-main` (`3f767cc`), plus `apps/pi-host` as the agent runtime.
