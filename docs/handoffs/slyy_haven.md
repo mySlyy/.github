@@ -1,6 +1,6 @@
 # Handoff: Slyy Haven
 
-As of 2026-11-29. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven), Rust (+ AppKit tray planned).
+As of 2026-11-29. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven), Rust. No tray app since 2026-12-05 (ADR 0009); current state in the repo's README and `docs/`.
 
 ## State
 

@@ -9,7 +9,7 @@ One name per thing. Use the bold name in new docs and code comments; the others 
 | **Pi-Host** | Pi agent runtime (Node) behind Slyyd; runs agents and model calls | pi-host, `apps/pi-host`, pi sidecar |
 | **host-core** | Rust crate in slyy-desktop that becomes Slyyd (ADR 0004) | `pi-desktop-host-core` (package name) |
 | **Slyy Desktop** | Desktop app, rebrand of upstream vastsa/PI-Desktop | PI-Desktop |
-| **Slyy Haven** | Local device conduit; daemon `havend`, CLI `haven`, tray app `Slyy Haven.app` | Haven, Haven Lite |
+| **Slyy Haven** | Local device conduit; daemon `havend`, CLI `haven` (same binary; no tray app, ADR 0009) | Haven, Haven Lite |
 | **Haven (Mailr assistant)** | Mailr's "Ask Haven" AI feature, which calls Slyy Haven | Ask Haven |
 | **HavenKit** | Haven client library (Swift, TS, Kotlin); on mobile it is Haven itself, embedded in each app | - |
 | **Slyy Office** | Office client app; reaches the DART through Haven | - |
