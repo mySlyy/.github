@@ -1,8 +1,9 @@
 # Brief: Slyy Haven (the device conduit)
 
 Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven),
-Rust + AppKit, **macOS only** (ADR 0011). HEAD `cf2c85c` (merge of PR #8), version 0.1.0, untagged.
-The hub wins on anything cross-repo (ADR 0001).
+Rust, **macOS only** (ADR 0011), **no tray app** (ADR 0009): one signed, notarized `havend` that
+installs itself as a launch agent. HEAD `edff3cc`, version 0.1.0, untagged. Install guide:
+`docs/install_macos.md`. The hub wins on anything cross-repo (ADR 0001).
 
 ## What it is
 
@@ -34,8 +35,9 @@ waiters are notified. "Haven only" methods require Haven's own signed binary.
 
 1. Dispatch `assist/run|cancel|confirm` in `server.rs`. Types already exist - do not hand-edit
    `proto.rs`.
-2. Map to RACP per ADR 0008's table and specs/002: `assist/run` → `session/create` +
-   `tools/advertise` (controller profile, names `mailr__*`) + `turn/start`; `session/event` →
+2. Map to RACP per specs/002 (its mapping table): `assist/run` → `session/create {agent, app,
+   ephemeral: true}` + `tools/advertise` (controller profile, names `mailr__*`) +
+   `turn/start {appContext}`; `item.completed {proposal}` → `assist/event proposal`; `session/event` →
    `assist/event`; the `tool/execute` server request → `app_tools/call` and the answer back;
    `assist/confirm` → `approval/respond {allow-once}`; `assist/cancel` → `turn/cancel`.
 3. Haven owns the case translation: RACP camelCase ↔ haven.v1 snake_case, and RACP
@@ -56,8 +58,9 @@ macOS job. The `fuzz` job is unaffected: it only fuzzes `haven-core`.
 
 - **No serde, no tokio, no rustls, no regex, no chrono.** `deny.toml` bans them. Concurrency is
   threads. OS TLS via `dlopen`, own WebSocket code.
-- **Size is a gate, not a goal:** `size-check.sh` fails above 512 KB. `havend` was 459,720 B
-  before the Linux deletion; record the new number here afterwards.
+- **Size and memory are gates, not goals:** `size-check.sh` fails above 512 KB (macOS arm64
+  447 KB unsigned on 2026-12-05); `footprint_check.py` gates memory at 2 MB idle / 2.3 MB after 5
+  connections on CI (Mac: 1.46 / 1.65 MB). The signature check runs in a child process.
 - Generated files (`proto.rs`, `racp.rs`) come from the hub schema via `gen_contracts.py`.
   Re-vendor the schema and bump `contracts/hub_ref` instead of editing them.
 - Every hand-written parser on a trust boundary gets a fuzz target; there are five

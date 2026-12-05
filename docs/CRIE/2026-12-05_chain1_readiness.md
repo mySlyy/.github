@@ -1,4 +1,10 @@
-# CRIE 2026-12-05: chain #1 readiness (Mailr → Haven → Slyyd → Pi-Host)
+# CRIE 2026-12-05: chain #1 readiness (Mailr → Haven → `slyyd` → `pi`)
+
+**Revised on merge (2026-12-05):** this review first resolved X-C2 / X-C3 by keeping the RACP
+server in Pi-Host and Slyyd a stateless perimeter. That contradicted U-C10, decided the same morning
+(`slyyd/spec.md`): the DART runs `slyyd` and upstream `pi` only. U-C10 stands; ADR 0012 records it,
+ADR 0013 keeps the 1000 kB budget with OS SQLite / TLS via `dlopen`. The evidence below is
+unchanged; the affected actions are marked *(revised)*.
 
 Scope: everything on the first end-to-end milestone (ADR 0008), read from the three local clones
 (hub, slyy-haven, slyy-mailr) and from `mySlyy/slyy-desktop` and `earendil-works/pi` over the API.
@@ -15,8 +21,8 @@ role, Mailr's missing grant call) matters more.
 | ID | Conflict | Evidence | Action |
 | --- | --- | --- | --- |
 | X-C1 | Docs imply Pi-Host descends from `earendil-works/pi` | `components.md:23` "Retrofit of earendil-works/pi … Shares Pi lineage with Pi-Host"; `glossary.md:9` calls Pi-Host both "Pi agent runtime" and "pi sidecar". Reality: `pi` (MIT) has no `pi-host`, `racp`, `agent-host`, `agent-runtime`, `host-runtime` and zero occurrences of "racp"; `vastsa/PI-Desktop` (LGPL-3.0) has them verbatim; `pi` is pinned at `1.5.2` with `pnpm patch` diffs and launched by `AgentSidecar`; oldest commit on `apps/pi-host` is `cb8898a8` (2026-09-18), incremental | **ADR 0010.** Matters because upstream code is kept pristine while own code is simply edited - the wrong reading changes how the chain gets built |
-| X-C2 | Docs call Slyyd the RACP v1 server and give it the DART's state | `components.md:9` "RACP v1 server"; `overview.md:64` gives it "SQLite, user space graph, source credentials, pending approvals, audit log" and four modes in one binary. Reality: `gateway/mod.rs` - "pi-host stays the only credential authority; the gateway never stores tokens and never opens SQLite"; the server is `packages/racp/src/server.ts`, 51 ops, mounted at `apps/pi-host/src/app.ts:261` | **ADR 0012.** Also the only way the 1000 kB budget is reachable |
-| X-C3 | A 1000 kB Slyyd is incompatible with the stated Slyyd | `rusqlite` bundled alone exceeds the budget; host-core's release binary is 12.8 MB stripped with fat LTO (`Cargo.toml` `[profile.release]`), and `--gateway` is a flag on it | **ADR 0013** + ADR 0012. The two only stand together |
+| X-C2 | Docs call Slyyd the RACP v1 server and give it the DART's state | `components.md:9` "RACP v1 server"; `overview.md:64` gives it "SQLite, user space graph, source credentials, pending approvals, audit log" and four modes in one binary. Reality: `gateway/mod.rs` - "pi-host stays the only credential authority; the gateway never stores tokens and never opens SQLite"; the server is `packages/racp/src/server.ts`, 51 ops, mounted at `apps/pi-host/src/app.ts:261` | *(revised)* **ADR 0012**: the docs were right about the target. `slyyd` becomes the RACP server (Rust port of `packages/racp`, the TS code as reference); the evidence describes today's slyy-desktop, not the DART |
+| X-C3 | A 1000 kB Slyyd is incompatible with the stated Slyyd | `rusqlite` bundled alone exceeds the budget; host-core's release binary is 12.8 MB stripped with fat LTO (`Cargo.toml` `[profile.release]`), and `--gateway` is a flag on it | *(revised)* **ADR 0013**: no bundled SQLite or Rust TLS; the OS's `libsqlite3` / `libssl` via `dlopen` (~70 KB of glue, `slyyd/spec.md` Size budget ~850 KB) |
 | X-C4 | C3 ("haven.v1 wire mismatch Mailr ↔ havend") is stale and was still listed as blocking | Mailr 0.13.8 generates `HavenV1.generated.swift` from the hub schema, pins the hub commit in `contracts/hub_ref` (`ca79167`) and verifies it in CI; havend generates `proto.rs` from the same pin. The env-var half is gone too: Mailr reads `HAVEN_SOCKET` | Closed in `decisions_open.md`. What remains is missing **behaviour** (`assist/*`), not a mismatch |
 | X-C5 | `compat/matrix.toml` and `components.md` understate two repos | Matrix said mailr `0.11.9` with a "hand-written HavenClient" (actually 0.13.8, generated) and haven's RACP client "phase 3, not built" (shipped in PR #8 / `aca5367`: WSS link, pairing, SPKI pins, reconnect) | Rows corrected |
 | X-C6 | slyy-haven `docs/spec.md` contradicts its own README | Its requirement table still marks L1-L3, M1-M2 as "Phase 3"; `git log` and `README.md` show phase 3 merged | Fix in B7; README is authoritative |
@@ -40,8 +46,8 @@ role, Mailr's missing grant call) matters more.
   output should be byte-identical - only the hash pin moves. specs/002 adds `$defs`, so that
   output really changes. Verified locally: all six generator runs (2 contracts × 3 languages) are
   deterministic and the new types appear in Swift and Rust.
-- **Doing the Pi-Host work after the seed, not before**, avoids both a weekly PI-Desktop rebase of
-  spec 002 and a later migration of the same code (ADR 0010).
+- *(revised)* **Spec 002 lands in `slyyd` (Rust), not in slyy-desktop's `packages/racp`**, so it is
+  never rebased against PI-Desktop and never migrated twice (ADR 0010, 0012).
 - **Measure before rewriting Slyyd.** Extracting the gateway as-is and recording the size tells us
   how much of the no-tokio rewrite the budget actually forces. The 2.5-4 MB figure in ADR 0013 is
   an estimate from the dependency set; no Rust toolchain was available on the planning machine.
@@ -69,13 +75,13 @@ role, Mailr's missing grant call) matters more.
 | Delete Haven's Linux backends (ADR 0011) | ~500 lines removed: `tls/linux.rs` 269, the libsecret keystore half ~200, `paths.rs`/`peer.rs` branches ~30, plus `packaging/linux/` and two test gates. `havend` drops further below its 512 KB gate (459,720 B before) |
 | Slyyd shares `haven-core` instead of hand-rolling (ADR 0013) | ~1,400 lines of parser code not written a fourth time, and no fourth fuzz surface |
 | Keep `handshake.rs` and its tests through the rewrite | ~680 lines of vetted perimeter logic and tests retained |
-| One method for relayed tools instead of two (specs/002) | One code path in `packages/racp`, one catalog merge, one fuzz surface |
-| Slyyd takes only `gateway/` from host-core, not all of it | ~125,800 lines stay where they belong instead of being split or copied |
+| One method for relayed tools instead of two (specs/002) | One code path in `slyyd`, one catalog merge, one fuzz surface |
+| *(revised)* Slyyd seeded from host-core with history, desktop-only modules left behind (ADR 0013 §2) | Secrets, audit, usage and gateway code reused, not rewritten; desktop modules stay in slyy-desktop |
 
 ## References
 
-ADRs [0010](../adr/0010_pi_host_provenance.md), [0011](../adr/0011_macos_only_v1.md),
-[0012](../adr/0012_racp_server_stays_in_pi_host.md), [0013](../adr/0013_slyyd_size_budget.md);
+ADRs [0010](../adr/0010_lineage_and_licences.md), [0011](../adr/0011_macos_only_v1.md),
+[0012](../adr/0012_dart_is_slyyd_and_upstream_pi.md), [0013](../adr/0013_slyyd_size_budget.md);
 [specs/002](../../specs/002_racp_session_scoped_relayed_tools.md);
 briefs in [`docs/handoffs/`](../handoffs/); previous review
 [CRIE 2026-11-29](2026-11-29_unification.md).

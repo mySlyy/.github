@@ -1,6 +1,6 @@
 # 0013 Slyyd ships under 1000 kB: no async runtime, OS TLS, shared `haven-core`
 
-Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: 0012 (Slyyd is the perimeter)
+Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: 0012 (DART = `slyyd` + upstream `pi`; `slyyd` is the RACP server) · Plan: `slyyd/spec.md` Size budget (~850 KB)
 
 ## Context
 
@@ -29,11 +29,16 @@ reasoning no longer holds.
 ## Decision
 
 1. **Hard budget: the `slyyd` release binary is ≤ 1000 kB** (1,024,000 B) per architecture.
-2. **Slyyd is a new minimal crate, not host-core with a flag.** It takes the five `gateway/` files
-   with their git history (ADR 0004 keeps blame) and nothing else from host-core.
-3. **No async runtime, no Rust TLS stack.** `tokio`, `tokio-rustls`, `tokio-tungstenite`,
-   `futures-util`, `rustls`, `ring`, `serde_json`, `rusqlite`, `reqwest`, `regex`, `mimalloc` are
-   banned in `deny.toml`. Concurrency is threads, as in `havend`.
+2. **Slyyd is host-core slimmed, not host-core with a flag.** It is seeded from `crates/host-core`
+   with git history (ADR 0004 keeps blame), then cut to the cap: desktop-only modules (window,
+   keyboard, computer use, data relocation, plugin UI) leave, and the dependencies below are
+   replaced. What stays is what `slyyd` needs as the RACP server (ADR 0012): gateway, secrets
+   (AES-256-GCM scheme), permissions, audit, usage.
+3. **No async runtime, no Rust TLS stack, no bundled SQLite.** `tokio`, `tokio-rustls`,
+   `tokio-tungstenite`, `futures-util`, `rustls`, `ring`, `serde_json`, `rusqlite`, `reqwest`,
+   `regex`, `mimalloc` are banned in `deny.toml`. Concurrency is threads, as in `havend`. State
+   (devices, approvals, usage, audit, idempotency) uses the OS's `libsqlite3` via `dlopen`
+   (~30 KB of glue); the DART image ships it.
 4. **`crates/haven-core` is a shared dependency, by git, pinned.** Slyyd reuses its HTTP, WS,
    JSON and crypto code rather than hand-rolling a fourth copy. haven-core stays platform-free
    (ADR 0011 §4) and gains what a server needs and a client did not: client-frame **unmasking**,
@@ -49,20 +54,22 @@ reasoning no longer holds.
    `opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
 7. **Reuse before rewrite, in this order:** keep `handshake.rs` as-is - it is pure functions over
    a parsed request head with no runtime dependency beyond `httparse`, and its unit tests are the
-   perimeter's specification. Only the I/O layers (`mod.rs`, `relay.rs`) are rewritten against
-   threads and haven-core. `throttle.rs` and `config.rs` are runtime-free already.
+   front door's specification. Only the I/O layers are rewritten against threads and haven-core:
+   `mod.rs`, and `relay.rs`, which stops relaying to Pi-Host and hands frames to the in-process
+   RACP server (ADR 0012). `throttle.rs` and `config.rs` are runtime-free already.
 
 ## Consequences
 
 - Slyyd stops being "host-core in gateway mode". The glossary and `components.md` change with it.
-- **Only coherent together with ADR 0012.** A perimeter fits in 1000 kB; a stateful four-mode
-  binary with SQLite does not. If Slyyd is ever given durable state, this budget must be revisited
-  in the same PR.
+- **Stateful, but not bundled.** A `slyyd` that is the RACP server holds state (ADR 0012); it fits
+  only because SQLite and TLS come from the OS (`dlopen`), not from bundled crates. Steward, org
+  and audit modes stay out of this binary; adding one means revisiting this budget in the same PR.
 - `httparse` is the one dependency worth keeping (small, no_std-capable, already fuzzed upstream)
   unless haven-core's `http.rs` covers the server side adequately - decide on measurement, not
   preference, and record which won.
 - The perimeter's tests survive the rewrite: `gateway/tests.rs` and `handshake.rs`'s own module
-  tests are runtime-independent and are the acceptance criteria for the new I/O layer.
+  tests are runtime-independent and are the acceptance criteria for the new I/O layer. The RACP
+  server's acceptance criteria are the ported `packages/racp` tests (ADR 0012).
 - slyy-haven becomes a dependency of slyyd. It needs a licence file (ADR 0010) and a tag or pinned
   commit, and a haven-core change now has two consumers - CI in slyy-haven must keep passing for
   both.

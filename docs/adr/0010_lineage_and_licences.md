@@ -1,6 +1,6 @@
-# 0010 Pi-Host is own code; `pi` is an embedded sidecar, PI-Desktop is the fork parent
+# 0010 Lineage and licences: PI-Desktop is the fork parent; the DART runs upstream `pi` unmodified
 
-Status: accepted · Date: 2026-12-05 · Closes: - (corrects `components.md`, `glossary.md`; adds the licence column) · Source: direct inspection of the three repos, 2026-12-05
+Status: accepted · Date: 2026-12-05 · Closes: - (corrects `components.md`, `glossary.md`; adds the licence column) · Source: direct inspection of the three repos, 2026-12-05 · Scoped by: 0012 (the DART runs `slyyd` and upstream `pi`; Pi-Host stays desktop-side reference code)
 
 ## Context
 
@@ -23,15 +23,20 @@ up or carried as patches, own code is simply edited. It is wrong. What the repos
 
 So Pi-Host sits **two hops** from `pi`: `pi` is a patched npm sidecar inside PI-Desktop; PI-Desktop
 is forked and rebranded as slyy-desktop; `apps/pi-host`, `packages/racp` and `packages/agent-host`
-are ours.
+are ours. On the DART that whole stack is replaced (ADR 0012, U-C10): `slyyd` (Rust) drives
+upstream `pi` directly, and the TypeScript code becomes the behavioural reference for the port.
 
 ## Decision
 
 1. **`apps/pi-host`, `packages/racp`, `packages/agent-host`, `packages/host-runtime` are own code.**
-   Edit them directly. No upstream to push to, no patch file to maintain.
-2. **`pi` is an embedded, version-pinned, patched sidecar.** Changes to its behaviour go in
-   `patches/` or into the sidecar boundary, never by editing the dependency in place. Its contract
-   stays covered by the `pi-upstream-*-contract` tests.
+   Edit them directly. No upstream to push to, no patch file to maintain. They stay in slyy-desktop
+   (local-only desktop) and are the reference the Rust RACP server in `slyyd` is ported from
+   (ADR 0012); they are not shipped to the DART.
+2. **`pi` is never edited in place.** In slyy-desktop it stays an embedded, version-pinned, patched
+   sidecar (`patches/`, `pi-upstream-*-contract` tests). **On the DART it is upstream and
+   unmodified**: pinned version, no patches, swappable, driven only through its public interfaces
+   (`--mode rpc`, `mcp.json`, `models.json`; slyyd spec P1-P4). A behaviour we need goes upstream or
+   into `slyyd`, never into a patch on the DART.
 3. **"Upstream" in all hub docs means `vastsa/PI-Desktop`**, matching
    `architecture/backlog.md` ("PI-Desktop 0.24 merged"). When `pi` is meant, write
    "the pi sidecar" and name the package.
@@ -43,14 +48,11 @@ are ours.
 
 ## Consequences
 
-- **Moving Pi-Host to Slyyd leaves the PI-Desktop merge stream, and that is intended.**
-  slyy-desktop merges PI-Desktop upstream (weekly after v1, `architecture/backlog.md`). Every RACP
-  operation we add to `packages/racp` and `apps/pi-host` while they live in slyy-desktop is merge
-  surface against that stream. ADR 0004 moves them to `mySlyy/slyyd`, which ends it for those
-  paths: Slyyd stops receiving PI-Desktop changes to them, and nobody should expect it to. The
-  cost is that an upstream fix to those paths must be ported by hand; the benefit is that spec 002
-  and the `mailr` profile are not rebased weekly. This is why the chain's Pi-Host work happens
-  **after** the seed (ADR 0004), not before.
+- **The DART leaves the PI-Desktop merge stream, and that is intended.** slyy-desktop merges
+  PI-Desktop upstream (weekly after v1, `architecture/backlog.md`). New RACP work (spec 002, the
+  `mailr` profile) is written in Rust in `slyyd` (ADR 0012), so it is never merge surface against
+  that stream; `packages/racp` in slyy-desktop is not extended for the DART. An upstream fix to the
+  reference code is ported by hand when it matters to `slyyd`.
 - **slyyd inherits LGPL-3.0-or-later** by being seeded from slyy-desktop. Its `LICENSE` must say
   so, and anything it links has to be compatible. `crates/haven-core`, which Slyyd takes as a
   dependency (ADR 0013), is `publish = false` with no licence file and needs one; in-house use is

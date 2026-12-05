@@ -5,12 +5,12 @@
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
-sha256 = "b6870bc4a9bec83e3babbfff3eb56ed25d0fbc5ac90e62c761d43e129996e764"
-source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...) plus Completion* (specs/001) and the relayed-tool defs (specs/002)"
+sha256 = "6fc2f36c3f3d443253d97406603059d8a29333109133f7be7c6eeb5bb3bc8549"
+source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packages/shared/fixtures/racp.schema.json (d0bf6220...), plus Completion* (specs/001) and app-assistant types: relayed tools, tool/execute, proposal (specs/002)"
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
-sha256 = "62248b1501526fb5c5076b4dc69a4036a16b543af9a05233f70463901061ce8e"
+sha256 = "a5ce0f8085ca56733f37752da88c899fcaf1e51c127c20a09c99aabc10ee78fb"
 source = "authored here; socket table is macOS only since ADR 0011"
 
 # role: server | client
@@ -38,9 +38,9 @@ uses = [
 
 [components.slyyd]
 repo = "mySlyy/slyyd"
-version = "unreleased"   # repo empty, public; perimeter code in slyy-desktop crates/host-core/src/gateway (ADR 0004, 0012)
+version = "unreleased"   # repo empty, public; seeded from slyy-desktop crates/host-core with history (ADR 0004, 0012)
 uses = [
-  { contract = "racp-v1", role = "server", note = "the DART as a whole. Slyyd itself is the perimeter and implements no RACP operation; packages/racp in Pi-Host is the server (ADR 0012). Binary budget 1000 kB (ADR 0013)" },
+  { contract = "racp-v1", role = "server", note = "slyyd is the RACP server (Rust, ported from slyy-desktop packages/racp; ADR 0012); specs/001 and specs/002 land here (B3). Binary budget 1000 kB (ADR 0013)" },
 ]
 
 [components.slyy-haven]
@@ -48,7 +48,7 @@ repo = "mySlyy/slyy-haven"
 version = "0.1.0"      # untagged; macOS only since ADR 0011
 uses = [
   { contract = "haven-v1", role = "server" },
-  { contract = "racp-v1", role = "client", vendored = "contracts/racp.v1.schema.json", note = "phase 3 shipped (PR #8, aca5367): WSS link, pairing, SPKI pins, reconnect. assist/* dispatch still missing (B4)" },
+  { contract = "racp-v1", role = "client", vendored = "contracts/racp.v1.schema.json", note = "phase 3 shipped (PR #8, aca5367): WSS link, pairing, SPKI pins, reconnect; racp.rs generated at the hub commit in contracts/hub_ref. assist/* dispatch still missing (B4)" },
 ]
 
 [components.slyy-mailr]

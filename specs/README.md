@@ -6,10 +6,12 @@ Numbered `NNN_title.md`, referenced by number in code and docs. Only specs that 
 | --- | --- |
 | slyy-desktop | `docs/spec/` |
 | slyy-go | `specs/001–007` |
-| slyy-haven | `docs/spec.md`, `docs/build-plan.md` (moved into the repo) |
-| slyy-mailr | `Docs/project-book/spec.html` |
+| slyy-haven | `docs/spec.md` (functional spec), `docs/build-plan.md`, `docs/install_macos.md` |
+| slyy-mailr | `Docs/project-book/spec.html`; its Haven client follows spec 003 |
+| slyyd | functional spec in the hub, [`docs/slyyd/spec.md`](../docs/slyyd/spec.md), until the B3 seed |
 
 | No | Spec | Status |
 | --- | --- | --- |
 | 001 | [RACP one-shot streamed completion](001_racp_one_shot_completion.md) (P4) | accepted |
-| 002 | [RACP session-scoped relayed tools for app assistants](002_racp_session_scoped_relayed_tools.md) (ADR 0008 §7) | accepted |
+| 002 | [RACP for app assistant runs: session-scoped relayed tools, app context, proposals](002_racp_session_scoped_relayed_tools.md) (ADR 0008 §6–7) | accepted |
+| 003 | [Haven consumer contract (apps → Haven)](003_haven_consumer_contract.md) | draft |

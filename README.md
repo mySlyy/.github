@@ -44,7 +44,7 @@ See `docs/sources.md` for which claude.ai pages were folded into which files.
 
 ## Current focus
 
-Chain #1: Mailr → Haven → Slyyd → Pi-Host, one `assist/run` with one `app_tools/call` round trip
+Chain #1: Mailr → Haven → `slyyd` → `pi`, one `assist/run` with one `app_tools/call` round trip
 (ADR 0008). Mailr and Haven's link are built; Slyyd's repo is still empty. Order and state:
 `docs/unification/plan.md`. What is actually built versus what older docs claim:
 `docs/CRIE/2026-12-05_chain1_readiness.md`.

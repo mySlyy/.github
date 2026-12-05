@@ -65,8 +65,9 @@ both. Say which in the spec, so reviewers know whether to expect a diff downstre
 
 ## Upstream clones are read-only
 
-`earendil-works/pi` (MIT) is a **drop-in**: Pi-Host runs it as a pinned, patched npm sidecar and
-nobody edits or vendors its source (ADR 0010). The same goes for `vastsa/PI-Desktop`, which
+`earendil-works/pi` (MIT) is a **drop-in**: the DART runs it upstream and unmodified, driven by
+`slyyd` (ADR 0012); slyy-desktop runs it as a pinned, patched npm sidecar. Nobody edits or vendors
+its source (ADR 0010). The same goes for `vastsa/PI-Desktop`, which
 slyy-desktop merges from. If you clone either for reference, make it unpushable first:
 
 ```sh
@@ -76,12 +77,12 @@ chmod 700 .git/hooks/pre-push
 ```
 
 Hooks are a guard, not a boundary - `--no-verify` bypasses them - so the broken push URL is the
-part that matters. Changes to `pi`'s behaviour belong in slyy-desktop `patches/` or at the
-`AgentSidecar` boundary, never in the clone.
+part that matters. Changes to `pi`'s behaviour belong upstream, in `slyyd` (DART) or in slyy-desktop `patches/` /
+the `AgentSidecar` boundary (desktop only), never in the clone.
 
 ## Current focus
 
-Chain #1: Mailr → Haven → Slyyd → Pi-Host, one `assist/run` with one `app_tools/call` round trip
+Chain #1: Mailr → Haven → `slyyd` → `pi`, one `assist/run` with one `app_tools/call` round trip
 (ADR 0008). Order and state: `docs/unification/plan.md`. Start from the brief for the repo you are
 touching, and from `docs/CRIE/2026-12-05_chain1_readiness.md` for what is actually built versus
 what the older docs claim.

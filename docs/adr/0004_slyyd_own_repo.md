@@ -1,6 +1,6 @@
 # 0004 Slyyd lives in mySlyy/slyyd, extracted from host-core
 
-Status: accepted, scoped by 0012 (Slyyd is the perimeter) and 0013 (≤ 1000 kB: only the gateway files are seeded, not all of host-core) · Date: 2026-11-29 · Closes: U-C1, U-C3, U-C8, C5
+Status: accepted, amended by 0012 (DART = `slyyd` + upstream `pi`; Pi-Host does not move, its RACP server is ported to Rust) and 0013 (≤ 1000 kB: host-core seeded with history, then slimmed) · Date: 2026-11-29 · Closes: U-C1, U-C3, U-C8, C5
 
 ## Context
 

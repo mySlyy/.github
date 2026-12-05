@@ -16,18 +16,19 @@ So: Pi-Host is not a fork or drop-in of `pi`. Only slyy-terminal and slyy-go are
 `packages/agent-runtime/src/pi-upstream-1.5-contract.test.ts` guards the sidecar boundary.
 
 **Upstream sync has a cost and an end date.** PI-Desktop is merged (0.24 done, weekly after v1),
-so every RACP change made here is merge surface. ADR 0004 moves `apps/pi-host` and the gateway to
-`mySlyy/slyyd`, which deliberately ends that for those paths - which is why chain #1's Pi-Host work
-happens **after** the seed, not here.
+so every RACP change made here is merge surface. On the DART the RACP server is ported to Rust in
+`mySlyy/slyyd` and runs upstream `pi` (ADR 0012); `packages/racp` and `apps/pi-host` stay here as
+the local-only desktop's host and as the port's reference. Chain #1's server work (specs/002) is
+therefore **not** done here.
 
-## The chain's server code, as it stands
+## The reference code for `slyyd`'s port, as it stands
 
 | Piece | Path | Note |
 | --- | --- | --- |
 | RACP server | `packages/racp/src/server.ts`, 51 ops in `operations.ts` | Mounted at `apps/pi-host/src/app.ts:261`. Already issues server→client requests as `srv_N` (`server.ts:105`) - the machinery `tool/execute` needs |
-| Relayed tools | `operations.ts:336` | `tools/advertise` is the stub `unavailable("tool relay")`. specs/002 replaces it. Note `rpc/remote_tools.rs` is **unrelated** - that is remote *workspaces* |
-| Perimeter | `crates/host-core/src/gateway/` | Becomes Slyyd (ADR 0012). ~1,100 lines |
-| host-core | `crates/host-core` | ~125,800 lines Rust; owns `pi.sqlite`, audit, limits, schedules, secrets. Release binary **12.8 MB** stripped with fat LTO - the reason Slyyd cannot be a flag on it (ADR 0013) |
+| Relayed tools | `operations.ts:336` | `tools/advertise` is the stub `unavailable("tool relay")`. specs/002 is implemented in `slyyd`, not here. Note `rpc/remote_tools.rs` is **unrelated** - that is remote *workspaces* |
+| Front door | `crates/host-core/src/gateway/` | Seeds `slyyd` with history (ADR 0012, 0013). ~1,100 lines |
+| host-core | `crates/host-core` | ~125,800 lines Rust; owns `pi.sqlite`, audit, limits, schedules, secrets. Release binary **12.8 MB** stripped with fat LTO - seeds `slyyd` with history, slimmed to ≤ 1000 kB (ADR 0013) |
 | Agent host ports | `packages/agent-host/src/ports.ts` | `TurnStartRequest` carries no tool list; relayed tools have to reach the runtime some other way. Scout before designing |
 
 ## Open here
