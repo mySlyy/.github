@@ -43,7 +43,7 @@ Decided (ADR 0005): v1 uses the RACP `pdt1.` bearer paired by QR, kept in the OS
 
 ## Flows (v1)
 
-1. First use (Shot): `haven/initialize` → identity from socket peer → `grants/request {classes:["vision"]}` → `pending` → user decides in Haven's tray app → `grants/decided`.
+1. First use (Shot): `haven/initialize` → identity from socket peer → `grants/request {classes:["vision"]}` → `pending` → user decides with `haven grants approve|deny` (no tray, ADR 0009) → `grants/decided`.
 2. Model call (Mailr summarises): `chat/stream {class:"fast"}` → grant check → RACP to Slyyd (wakes DART) → deltas back as `chat/delta`.
 3. Agent write (Desktop sends a mail): session via pass-through → Pi-Host asks → Slyyd holds tool call, approval request → Haven relays to Desktop → user approves → Slyyd sends with user's credentials.
 4. Folder sync: user picks folder in Haven → watch, hash, upload ≤ 25 MB → read-only mirror in workspaces.
