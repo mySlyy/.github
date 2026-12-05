@@ -35,7 +35,7 @@ Non-goals
 
 - Local app identity, per-app consent: Haven. Mail credentials: Mailr.
 - Agent loop, context handling, compaction, session files: pi.
-- Steward, org and audit modes of the same binary: later (overview).
+- Steward, org and audit modes: deferred, not assumed to be this binary (ADR 0012, 0013).
 - Orchestration, wake, image upgrade: orchestrator (A4); `slyyd` is restart-safe (R1).
 
 ## Architecture
@@ -70,7 +70,7 @@ Boundaries inside the DART:
 | RACP server, pairing (`ppt1.` → `pdt1.`, hashed, single use), roles, device registry, `device/revoke` → 4401, sessions, events, approvals (`packages/racp`, `agent-host`, `apps/pi-host`) | TypeScript | Ported to Rust in `slyyd`; the TS code is the behavioural reference and its tests the conformance list |
 | Agent sidecar (`packages/agent-runtime`), pi patches | TypeScript | Dropped on the DART: upstream pi instead |
 
-Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary update with the ADR 0004 amendment).
+Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary, ADR 0012).
 
 ## Clients and what each needs
 
@@ -243,7 +243,7 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 | ID | Decision | Options / recommendation |
 | --- | --- | --- |
 | S1 | How host-core reaches ≤ 1 MB inside `slyyd` | **Recommended:** seed `slyyd` from `crates/host-core` with history (ADR 0004), then replace tokio → threads, rustls / ring → libssl, bundled SQLite → libsqlite3, serde_json → shared codec, and drop desktop-only modules, behind the size gate from the first PR. The desktop keeps its own host-core until it can depend on `slyyd` crates (CRIE item: two host-cores during the transition) |
-| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Recommended:** model gateway directly (one meter, no Node start per call); amends spec 001 step 3 ("handler in Pi-Host") |
+| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Recommended:** model gateway directly (one meter, no Node start per call); spec 001 step 3 now names `slyyd` (ADR 0012) |
 | S3 | Approval lifetime: 30 min (desktop ref) vs 15 min after `done` (ADR 0008) | 15 min for app runs, 30 min for desktop sessions |
 | S4 | Tool prefix `<agent>__` (ADR 0008, schema) vs `<app>__` (Mailr proposal doc) | `<agent>__`; fix the Mailr doc |
 | S5 | Terminal (`terminal/*`, `workspace/toolShell`) needs a PTY in `slyyd` | Later, owner + `terminal` scope only; not needed for the first milestone |

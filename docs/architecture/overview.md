@@ -70,8 +70,8 @@ Decided (ADR 0003): every client (Mobile, Desktop, Mailr, Shot, Slyy Office) rea
 
 1. One VM per user. The edge router only forwards; no data, no logic.
 2. Disposable VM, durable volume. Signed read-only images; all user state on a snapshotted data volume.
-3. Public protocol only. Clients see RACP v1 operations; host-core's internal RPC (e.g. `secrets.getForRuntime`) never leaves the VM.
-4. Sandbox the workspaces. Tool code cannot read gateway credentials or other workspaces.
+3. Public protocol only. Clients see RACP v1 operations; `slyyd` ↔ `pi` RPC and `slyyd`'s internals never leave the VM.
+4. Isolate `pi`. It runs as its own OS user with loopback-only network and built-in tools only in its session directory; it cannot read `slyyd`'s credentials or data (ADR 0012).
 5. Privileges come from the source. Every data-source call runs as the requesting user; no shared technical accounts.
 6. The org owns all data. Spaces, artifacts, memory, transcripts stay on Wapsol servers in the EU.
 7. Spaces are a git-style graph. Promote with `#team`, `#dept`, `#org`; publish down with `#↓` tags; each move is a commit.
@@ -93,7 +93,7 @@ Decided (ADR 0003): every client (Mobile, Desktop, Mailr, Shot, Slyy Office) rea
 | File shares | User's Kerberos / SSO identity over SMB / NFS |
 | Object storage | User-scoped credentials or signed URLs |
 
-- Credentials stay outside the sandbox: the egress proxy adds the user's credential for allowlisted hosts; SQL / SMB via a broker. Its home is open: in `slyyd` it must fit the 1000 kB budget (ADR 0013).
+- Credentials stay outside `pi`: the egress proxy adds the user's credential for allowlisted hosts; SQL / SMB via a broker. Its home is open: in `slyyd` it must fit the 1000 kB budget (ADR 0013).
 - Org admin registers each connection once in the org VM; each user consents on first use.
 - Instruction stack per run: org (mandatory) → dept → team → user → session.
 - Tool policy enforced in three places: `slyyd` computes the effective toolset (ADR 0012), `pi` only gets those tools (`--tools` allowlist, `slyyd`'s MCP server), `slyyd` enforces hosts and write approvals. AUD logs every change and use. Relayed app tools narrow the same way and never shadow a data-source tool (specs/002).

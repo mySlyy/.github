@@ -15,13 +15,13 @@ From the architecture page, 2026-11-28. Nothing here is implemented unless the r
 | Extension | Salesforce | User's OAuth; describe, SOQL, SOSL; writes with approval; Bulk API 2.0 | Edition; Sales / Service Cloud |
 | Extension | Salesforce → Odoo migration | On Migrate kit | v1 object scope |
 | Extension | Mail (IMAP / SMTP) | Broker opens session as the user; `mail.search`, `read`, `draft`; `send` always approval; default Only me | Sending in v1 or drafts only |
-| Extension | Google Workspace | MCP server in user sandbox; gateway adds Google token for `*.googleapis.com`; writes need approval | Internal first or customers (OAuth verification) |
+| Extension | Google Workspace | MCP tools in `slyyd` (ADR 0012); `slyyd` adds the user's Google token for `*.googleapis.com`; writes need approval | Internal first or customers (OAuth verification) |
 | Extension | Microsoft 365 Outlook | Graph, delegated OAuth, same Entra app as PaperOffice | One listing or separate |
 | Extension | Exchange on-prem | EWS via broker as the user, or IMAP only | EWS in v1 or IMAP first |
 | Core | Lineage and spaces graphs | Node / edge tables in host-core; stricter scope on edges; lineage to AUD | none |
 | Core | Cross-source entity graph, GraphRAG | Start inside migrations; GraphRAG only after A/B vs embeddings | When; success metric |
-| Core | Tool-policy enforcement in Pi-Host | Signed policies; Pi-Host registers only allowed tools; changes in `packages/agent-runtime` | A6 |
-| Core | Workspace sandbox + per-user microVMs | Namespace sandbox per workspace; K8s + Kata + operator | A4 |
+| Core | Tool-policy enforcement in `slyyd` | Signed policies; `slyyd` exposes only allowed tools to `pi` (`--tools` allowlist, its MCP server) | A6 |
+| Core | Per-user microVMs | `pi` as its own OS user, loopback-only network, built-in tools only in its session directory; K8s + Kata + operator | A4 |
 | Core | Update safety | Snapshot before each version (keep 3), restore in Settings, one-time import from `~/.pi-desktop` | none |
 | Clients | Mobile MVP + gateway desktop branch | SwiftUI / Compose ~2–6 MB: pairing, sessions, transcript, approvals, push | A5, C2, C5 |
 | Ops | Upstream sync | PI-Desktop 0.24 merged (upstream = PI-Desktop, not `pi`; ADR 0010); weekly after v1; releases to mySlyy/releases (now public) | `SLYY_RELEASES_TOKEN` |

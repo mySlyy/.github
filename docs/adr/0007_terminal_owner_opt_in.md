@@ -1,6 +1,6 @@
 # 0007 Slyyd terminals: owner only by default, per-device opt-in
 
-Status: accepted · Date: 2026-11-30 · Closes: U-C9
+Status: accepted, amended by 0009 (no Haven tray: the grant / revoke UI stays in Slyy Desktop) and 0012 (the scope store is `slyyd`'s) · Date: 2026-11-30 · Closes: U-C9
 
 ## Context
 

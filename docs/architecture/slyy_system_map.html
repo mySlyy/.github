@@ -195,9 +195,9 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 
 <main id="page">
   <header id="page-header">
-    <p class="eyebrow" id="eyebrow">mySlyy · functional + technical spec · <strong>dated snapshot</strong> · as of 30.11.2026</p>
+    <p class="eyebrow" id="eyebrow">mySlyy · functional + technical spec · <strong>dated snapshot</strong> · as of 30.11.2026 · DART and Haven consent corrected 05.12.2026</p>
     <h1 id="title">Slyy System Map</h1>
-    <p class="lede" id="lede">How Mailr, Desktop, Shot, Office and mobile reach their user's DART: every app talks only to Haven, Haven talks only to Slyyd, and only Pi-Host calls the models. This page is the single analysis and reference: what the system must do, how it is built, which contracts it speaks, and every known place where the repos disagree with Haven's architecture.</p>
+    <p class="lede" id="lede">How Mailr, Desktop, Shot, Office and mobile reach their user's DART: every app talks only to Haven, Haven talks only to Slyyd, and only <code>slyyd</code> calls the models (upstream <code>pi</code> reaches them through it). This page is the single analysis and reference: what the system must do, how it is built, which contracts it speaks, and every known place where the repos disagree with Haven's architecture.</p>
     <p class="note">Sources: hub <code>mySlyy/.github</code> (ADR 0001-0007, <code>contracts/</code>, <code>docs/unification/plan.md</code>, CRIE 2026-11-28/29), slyy-haven <code>main@369afcb</code>, slyy-mailr <code>main@62d84ec</code> (0.12.4), slyy-desktop <code>main@d43bcfb</code>, slyyd (empty). Hub <code>main@fb68bef</code> holds all architecture work of 29./30.11.</p>
     <div id="superseded-banner" style="border:2px solid #b45309;background:#fffbeb;color:#7c2d12;border-radius:8px;padding:14px 16px;margin:16px 0;">
       <p id="superseded-head" style="margin:0 0 8px;font-weight:700;">Snapshot of 30.11.2026 - no longer the current reference</p>
@@ -208,6 +208,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
         <li>The DART runs <code>slyyd</code> and upstream <code>pi</code> only; <code>slyyd</code> is the RACP server and credential authority (ADR 0012). Its binary budget is 1000 kB (ADR 0013).</li>
         <li>slyy-desktop's Pi-Host is own code (fork parent vastsa/PI-Desktop) and stays desktop-side as the reference for <code>slyyd</code>; on the DART, <code>pi</code> is unmodified (ADR 0010).</li>
         <li>v1 is macOS only: the Linux socket path and the planned Windows pipe (P18) are gone from the contract (ADR 0011).</li>
+        <li>Corrected in place on 05.12.2026, so the page no longer contradicts the decisions above: every DART diagram, item, link and fix now shows <code>slyyd</code> + upstream <code>pi</code> (ADR 0012, U-C10) instead of Pi-Host and workspace runners; consent is the <code>haven grants</code> CLI, no tray (ADR 0009); sockets are macOS only (ADR 0011).</li>
       </ul>
       <p id="superseded-foot" style="margin:8px 0 0;">Current cross-repo review: <code>docs/CRIE/2026-12-05_chain1_readiness.md</code>.</p>
     </div>
@@ -238,7 +239,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
     </div>
     <figure id="system-map">
       <div class="scroll-box" id="map-scroll">
-        <svg viewBox="0 0 1240 660" role="img" aria-label="Apps on the user's device talk haven.v1 to Haven; Haven talks RACP v1 over WSS 443 through a passthrough edge router to Slyyd in the user's DART; Slyyd hands work to Pi-Host, which calls EU-hosted models; Slyyd reaches data sources with the user's credential and steward and org VMs over mTLS. A dotted orange line marks the direct phone pairing that bypasses Haven today.">
+        <svg viewBox="0 0 1240 660" role="img" aria-label="Apps on the user's device talk haven.v1 to Haven; Haven talks RACP v1 over WSS 443 through a passthrough edge router to slyyd in the user's DART; slyyd drives upstream pi over stdio RPC and makes every model call to EU-hosted providers itself; Slyyd reaches data sources with the user's credential and steward and org VMs over mTLS. A dotted orange line marks the direct phone pairing that bypasses Haven today.">
           <defs>
             <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
             <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mka"/></marker>
@@ -283,7 +284,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
           <text class="s anchor-c" x="315" y="208">havend · Rust</text>
           <text class="s anchor-c" x="315" y="224">local daemon</text>
           <text class="s anchor-c" x="315" y="254">per-app grants</text>
-          <text class="s anchor-c" x="315" y="270">consent sheet</text>
+          <text class="s anchor-c" x="315" y="270">consent via CLI</text>
           <text class="s anchor-c" x="315" y="286">device token</text>
           <text class="s anchor-c" x="315" y="302">in OS keystore</text>
           <text class="r anchor-c" x="315" y="372">slyy-haven</text>
@@ -322,19 +323,19 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 
           <rect class="box acc" x="680" y="191" width="140" height="100" rx="8"/>
           <text class="t anchor-c" x="750" y="215">Slyyd</text>
-          <text class="s anchor-c" x="750" y="233">Rust gateway</text>
+          <text class="s anchor-c" x="750" y="233">Rust · ≤ 1000 kB</text>
           <text class="s anchor-c" x="750" y="249">RACP server · audit</text>
-          <text class="s anchor-c" x="750" y="265">secrets · egress</text>
+          <text class="s anchor-c" x="750" y="265">secrets · model gw</text>
           <text class="r anchor-c" x="750" y="282">slyyd</text>
 
           <line class="w acc" x1="820" y1="241" x2="868" y2="241" marker-end="url(#aha)"/>
-          <text class="lab anchor-c" x="845" y="233">internal</text>
+          <text class="lab anchor-c" x="845" y="233">stdio</text>
 
           <rect class="box acc" x="870" y="191" width="115" height="100" rx="8"/>
-          <text class="t anchor-c" x="927" y="215">Pi-Host</text>
-          <text class="s anchor-c" x="927" y="233">Node agent</text>
-          <text class="s anchor-c" x="927" y="249">runtime</text>
-          <text class="r anchor-c" x="927" y="282">→ slyyd repo</text>
+          <text class="t anchor-c" x="927" y="215">pi</text>
+          <text class="s anchor-c" x="927" y="233">upstream agent</text>
+          <text class="s anchor-c" x="927" y="249">unmodified</text>
+          <text class="r anchor-c" x="927" y="282">own OS user</text>
 
           <line class="w thin" x1="720" y1="291" x2="720" y2="330"/>
           <text class="lab m" x="727" y="315">state</text>
@@ -342,15 +343,15 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
           <text class="t anchor-c" x="730" y="355">Data volume</text>
           <text class="s anchor-c" x="730" y="373">encrypted</text>
           <line class="w" x1="927" y1="291" x2="927" y2="328" marker-end="url(#ah)"/>
-          <text class="lab m" x="933" y="315">tools</text>
+          <text class="lab m" x="933" y="315">--tools</text>
           <rect class="box" x="870" y="330" width="115" height="60" rx="8"/>
-          <text class="t anchor-c" x="927" y="355">Workspaces</text>
-          <text class="s anchor-c" x="927" y="373">sandboxed</text>
+          <text class="t anchor-c" x="927" y="355">Session dir</text>
+          <text class="s anchor-c" x="927" y="373">pi's files only</text>
 
           <path class="w" d="M750,191 V140 H1068" marker-end="url(#ah)"/>
           <text class="lab anchor-c halo" x="905" y="132">egress proxy · user's own credential</text>
-          <line class="w acc" x1="985" y1="241" x2="1068" y2="241" marker-end="url(#aha)"/>
-          <text class="lab anchor-c halo" x="1027" y="232">LLM calls</text>
+          <path class="w acc" d="M790,191 V170 H1040 V241 H1068" marker-end="url(#aha)"/>
+          <text class="lab anchor-c halo" x="960" y="164">LLM calls, user's key</text>
 
           <rect class="box" x="1070" y="108" width="150" height="62" rx="8"/>
           <text class="t anchor-c" x="1145" y="134">Data sources</text>
@@ -384,7 +385,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
           <text class="s anchor-c" x="1145" y="502">push to phones</text>
         </svg>
       </div>
-      <figcaption>Target state. Each user's DART is a disposable microVM holding Slyyd and Pi-Host; state lives on the encrypted data volume. The edge router never terminates TLS. Steward, org and AUD VMs run the same Rust binary as Slyyd in other modes. The dotted orange path is the one live bypass of Haven today.</figcaption>
+      <figcaption>Target state. Each user's DART is a disposable microVM holding exactly <code>slyyd</code> and upstream <code>pi</code> (ADR 0012); state lives on the encrypted data volume. The edge router never terminates TLS. Steward, org and AUD VMs are deferred and not assumed to be <code>slyyd</code>'s binary (ADR 0013). The dotted orange path is the one live bypass of Haven today.</figcaption>
     </figure>
   </section>
 
@@ -397,7 +398,7 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
         <h3>Apps and consent</h3>
         <ol class="spec">
           <li><b>F-1 One conduit.</b> Every Slyy app (Mailr, Desktop, Shot, Office, mobile) reaches the user's DART only through Haven (ADR 0003). No app holds a DART token, provider key or model choice.</li>
-          <li><b>F-2 App asks, user decides.</b> An app asks once for model classes (<code>fast</code>, <code>smart</code>, <code>vision</code>, <code>embed</code>) and/or agent access. Haven shows a consent sheet led by the verified app identity; the user allows or denies.</li>
+          <li><b>F-2 App asks, user decides.</b> An app asks once for model classes (<code>fast</code>, <code>smart</code>, <code>vision</code>, <code>embed</code>) and/or agent access. The request waits in Haven, listed by the verified app identity; the user allows or denies with <code>haven grants approve|deny</code> (no tray, ADR 0009).</li>
           <li><b>F-3 Deny cooldown.</b> After a denial the same app cannot ask again for 24 h.</li>
           <li><b>F-4 Revoke any time.</b> The user sees all apps and their grants in Haven and can revoke each one.</li>
           <li><b>F-5 AI is optional for Mailr and Shot.</b> Without Haven they work fully, only without AI. Desktop gateway build and mobile need Haven.</li>
@@ -415,14 +416,14 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
         <ol class="spec" start="10">
           <li><b>F-10 One-shot answer.</b> Mailr / Shot send messages and a class, and get streamed text back (summarise, draft, describe a screenshot). No session, no transcript.</li>
           <li><b>F-11 Cancel.</b> An app can stop a running answer.</li>
-          <li><b>F-12 Agent sessions.</b> Agent runs live on Pi-Host in the DART. Desktop (gateway build) is their front end; its traffic passes Haven unread, all-or-nothing grant.</li>
+          <li><b>F-12 Agent sessions.</b> Agent runs live in the DART: upstream <code>pi</code>, driven by <code>slyyd</code> (ADR 0012). Desktop (gateway build) is their front end; its traffic passes Haven unread, all-or-nothing grant.</li>
           <li><b>F-13 Write confirms.</b> When an agent wants to write to a source (send mail, create an Odoo task), Slyyd holds the call and the user approves in Desktop (or phone with the approver role). Runs continue while Desktop is offline; confirms wait.</li>
           <li><b>F-14 Own identity at the source.</b> Every source call runs as the requesting user (OAuth, Odoo key, SAP SSO, per-user SQL role). No shared technical accounts.</li>
         </ol>
         <h3>Data</h3>
         <ol class="spec" start="15">
           <li><b>F-15 Mail stays in Mailr.</b> Mailr keeps its own IMAP/SMTP/CalDAV/CardDAV credentials and fetches mail itself; its own automation rules stay local.</li>
-          <li><b>F-16 Folder sync.</b> The user picks local folders in Haven; they mirror one way, read-only, into the DART workspaces; files over 25 MB are skipped.</li>
+          <li><b>F-16 Folder sync.</b> The user picks local folders in Haven; they mirror one way, read-only, onto the DART's data volume, where <code>slyyd</code> exposes them to <code>pi</code>'s sessions; files over 25 MB are skipped.</li>
           <li><b>F-17 The org owns the data.</b> Spaces, artifacts, memory and transcripts stay on Wapsol servers in the EU.</li>
         </ol>
       </div>
@@ -440,8 +441,8 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
           <li><b>T-1 Haven (havend).</b> Rust, stable, dependency-free core (own JSON, JSON-RPC, HTTP/1.1, SSE; fuzzed). Banned crates: tokio, hyper, reqwest, rustls, serde_json, rusqlite. Size gate 512 KB; macOS ships havend alone, no tray (ADR 0009). Thread per connection.
             <ol><li>State: grants and config as JSON, mode 0600. Secrets: none, except its own device token after ADR 0005.</li>
                 <li>CLI: <code>havend status | grants list|approve|deny | config slyyd</code>; <code>haven pair &lt;code&gt;</code> planned.</li></ol></li>
-          <li><b>T-2 Slyyd.</b> Rust gateway in the DART, one binary with modes user / steward / org / audit. Repo <code>mySlyy/slyyd</code> (public, empty), seeded from slyy-desktop <code>crates/host-core</code> with history (ADR 0004). Owns SQLite, audit, schedules, secrets, egress proxy, RACP server, metering per app.</li>
-          <li><b>T-3 Pi-Host.</b> Node agent runtime behind Slyyd; only component that calls model providers. Moves to slyyd repo; one DART image.</li>
+          <li><b>T-2 Slyyd.</b> <code>slyyd</code>, the DART's Rust server, ≤ 1000 kB (ADR 0013). Repo <code>mySlyy/slyyd</code> (public, empty), seeded from slyy-desktop <code>crates/host-core</code> with history and slimmed (ADR 0004, 0013). Front door, RACP server (ported from <code>packages/racp</code>), credential authority, approvals, metering per app, audit, model gateway and MCP server for <code>pi</code> (ADR 0012). State via the OS's SQLite. Steward / org / audit modes deferred.</li>
+          <li><b>T-3 pi.</b> Upstream <code>earendil-works/pi</code>, pinned, unmodified, swappable; the DART's agent loop. <code>slyyd</code> drives it over <code>--mode rpc</code>; it holds no secrets and reaches models and tools only through <code>slyyd</code>. One DART image = <code>slyyd</code> + <code>pi</code>. slyy-desktop's Pi-Host stays desktop-side (ADR 0010, 0012).</li>
           <li><b>T-4 Mailr.</b> Swift, macOS + iOS. <code>SlyyMailKit</code> holds IMAP, SMTP, CalDAV, CardDAV and the Haven client (to be replaced by generated HavenKit).</li>
           <li><b>T-5 Desktop.</b> Electron + React + Rust host-core. Local-only build (pi sidecar, <code>completeOneShot</code> in Electron Main) and gateway build (front end to the DART via Haven). One branch <code>main</code> since PR #7.</li>
           <li><b>T-6 HavenKit.</b> Swift (later Kotlin) library inside each mobile app; same contracts as havend; device token in the app-group Keychain.</li>
@@ -450,13 +451,13 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
       <div>
         <h3>Wires, identity, versions</h3>
         <ol class="spec" start="7">
-          <li><b>T-7 App ↔ Haven: haven.v1.</b> JSON-RPC 2.0, NDJSON, max 8 MiB per line, snake_case. Socket macOS <code>~/Library/Group Containers/&lt;TeamID&gt;.ai.slyy/haven.sock</code>, Linux <code>$XDG_RUNTIME_DIR/slyy-haven.sock</code>, Windows named pipe (P18). Override <code>HAVEN_SOCKET</code>.</li>
+          <li><b>T-7 App ↔ Haven: haven.v1.</b> JSON-RPC 2.0, NDJSON, max 8 MiB per line, snake_case. Socket macOS <code>~/Library/Group Containers/&lt;TeamID&gt;.ai.slyy/haven.sock</code>, macOS only for v1 (ADR 0011). Override <code>HAVEN_SOCKET</code>.</li>
           <li><b>T-8 Haven ↔ Slyyd: RACP v1.</b> JSON-RPC over WSS 443, path <code>/v1/racp/ws</code>, subprotocol <code>pi-racp.v1.jsonrpc</code>, camelCase; Haven maps case. Text frames only, 2 MiB relay cap, 25 s ping.</li>
           <li><b>T-9 Caller identity.</b> From the OS, never from params: socket peer uid; macOS audit token → code-signing identifier under one Slyy Team ID (P14). "Haven only" methods require Haven's own signed binary.</li>
           <li><b>T-10 Device credential.</b> v1: <code>pdt1.</code> bearer minted from a single-use <code>ppt1.</code> pairing code, roles <code>controller</code> + <code>approver</code>, stored in OS keystore. v1.x: DPoP-bound to a Secure Enclave / TPM key. Trust: WebPKI + SPKI pin from the QR.</li>
-          <li><b>T-11 Model routing.</b> Apps name a class; Slyyd maps class → model from an admin-approved list; Pi-Host calls the provider. RACP gets <code>completion/stream</code> for one-shots (specs/001, proposed).</li>
+          <li><b>T-11 Model routing.</b> Apps name a class; <code>slyyd</code> maps class → model from an admin-approved list and calls the provider (one-shots directly; agent runs through its model gateway for <code>pi</code>). RACP gets <code>completion/stream</code> for one-shots (specs/001, proposed).</li>
           <li><b>T-12 Contracts.</b> Authored as JSON Schema in the hub <code>contracts/</code>; code generated (Rust, Swift, TS). Vendored copies are checked by SHA-256 against <code>compat/matrix.toml</code>. Additions keep v1 (<code>haven.v1.&lt;minor&gt;</code>); breaking → v2.</li>
-          <li><b>T-13 Server-side rules.</b> One VM per user; disposable VM, durable volume; sandboxed workspaces; tools only narrow (org ∩ dept ∩ team ∩ user); AUD receives audit events one way.</li>
+          <li><b>T-13 Server-side rules.</b> One VM per user; disposable VM, durable volume; <code>pi</code> as its own OS user, loopback-only network, built-in tools only in the session directory; tools only narrow (org ∩ dept ∩ team ∩ user); AUD receives audit events one way.</li>
         </ol>
       </div>
     </div>
@@ -493,22 +494,22 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
   <!-- 5. Milestone flow -->
   <section id="milestone">
     <div class="sec-head"><span class="sec-num">5</span><h2>First milestone flow</h2>
-      <p class="lede">One "Ask Haven" request from Mailr answered via Haven → Slyyd → Pi-Host. Every roadmap item is ordered towards it.</p></div>
+      <p class="lede">One "Ask Haven" request from Mailr answered via Haven → <code>slyyd</code> → <code>pi</code>. Every roadmap item is ordered towards it.</p></div>
 <pre class="mermaid">
 sequenceDiagram
   participant M as Mailr
   participant H as Haven
   participant S as Slyyd
-  participant P as Pi-Host
+  participant P as Model provider
   M->>H: haven/initialize {protocol: haven.v1}
   H-->>M: peer.app, grants
   M->>H: grants/request {classes: [fast]}
   H-->>M: pending, request_id
-  Note over H: user allows in consent sheet
+  Note over H: user runs haven grants approve
   H-->>M: grants/decided {allowed: true}
   M->>H: chat/stream {class: fast, messages}
   H->>S: completion/stream (RACP, WSS, pdt1.)
-  S->>P: class to model, call provider
+  S->>P: class to model, user's key
   P-->>S: deltas
   S-->>H: completion/delta {streamId}
   H-->>M: chat/delta {stream_id, text}
@@ -539,17 +540,17 @@ sequenceDiagram
       <li data-c="slyyd" data-state="dec"><span class="inum">I-02</span>
         <div class="ihead"><span class="comp">Slyyd</span><h3>Slyyd repo is empty</h3><span class="pill dec">decided, code pending</span></div>
         <div class="ibody"><p><span class="l">Found</span><code>mySlyy/slyyd</code> has no commits. The only Slyyd is <code>host-core --gateway</code> in slyy-desktop.</p>
-        <p><span class="l">Fix</span>ADR 0004: seed from host-core with <code>git filter-repo</code>, Pi-Host moves along (B3).</p></div></li>
+        <p><span class="l">Fix</span>ADR 0004: seed from host-core with <code>git filter-repo</code>; port the RACP server into it, Pi-Host stays in slyy-desktop (ADR 0012, B3).</p></div></li>
 
-      <li data-c="slyyd" data-state="open"><span class="inum">I-03</span>
-        <div class="ihead"><span class="comp">Slyyd</span><h3>Gateway is a stateless relay; Pi-Host is the credential authority</h3><span class="pill open">open</span></div>
+      <li data-c="slyyd" data-state="dec"><span class="inum">I-03</span>
+        <div class="ihead"><span class="comp">Slyyd</span><h3>Today (slyy-desktop): the gateway is a stateless relay, Pi-Host the credential authority</h3><span class="pill dec">decided, code pending</span></div>
         <div class="ibody"><p><span class="l">Found</span>Architecture: Slyyd holds keys, SQLite, maps class → model, is Haven's only peer. Desktop ADR <code>slyy-gateway-mode</code>: the gateway never opens SQLite, stores nothing, checks request shape only; pi-host validates tokens. Haven therefore reaches Pi-Host through a relay, against "Haven never reaches Pi-Host".</p>
-        <p><span class="l">Fix</span>In the B3 split, move token validation, device registry and secrets into Slyyd; Pi-Host trusts only Slyyd.</p></div></li>
+        <p><span class="l">Fix</span>ADR 0012: <code>slyyd</code> is the RACP server and credential authority (token validation, device registry, secrets); the DART runs no Pi-Host, so there is no relay to it (B3).</p></div></li>
 
       <li data-c="slyyd" data-state="prop"><span class="inum">I-04</span>
         <div class="ihead"><span class="comp">Slyyd</span><h3>No one-shot completion in RACP</h3><span class="pill prop">proposed</span></div>
         <div class="ibody"><p><span class="l">Found</span>RACP has sessions and turns only; <code>completeOneShot</code> lives in Electron Main. Haven's <code>chat/stream</code> has nothing to forward to (P4).</p>
-        <p><span class="l">Fix</span>specs/001 <code>completion/stream</code>, <code>completion/delta</code>, <code>completion/cancel</code>; add to RACP schema, handler in Pi-Host, metering in Slyyd (B4).</p></div></li>
+        <p><span class="l">Fix</span>specs/001 <code>completion/stream</code>, <code>completion/delta</code>, <code>completion/cancel</code>; add to RACP schema, handler and metering in <code>slyyd</code> (B3).</p></div></li>
 
       <li data-c="slyyd" data-state="prop"><span class="inum">I-05</span>
         <div class="ihead"><span class="comp">Slyyd</span><h3>Device auth: bearer tokens vs DPoP</h3><span class="pill prop">proposed</span></div>
@@ -598,8 +599,8 @@ sequenceDiagram
 
       <li data-c="mailr" data-state="open"><span class="inum">I-14</span>
         <div class="ihead"><span class="comp">Mailr</span><h3>Agent loop runs on the device</h3><span class="pill open">open, deferred (C4)</span></div>
-        <div class="ibody"><p><span class="l">Found</span><code>MailAssistant</code> runs its own tool loop (up to <code>maxRounds</code>) with class <code>smart</code>. Architecture: agent runs live on Pi-Host.</p>
-        <p><span class="l">Fix</span>Decide C4: app-local tools stay local (needs haven.v1.1 tool calls), or move the loop to Pi-Host with Mailr tools exposed to it.</p></div></li>
+        <div class="ibody"><p><span class="l">Found</span><code>MailAssistant</code> runs its own tool loop (up to <code>maxRounds</code>) with class <code>smart</code>. Architecture: agent runs live in the DART.</p>
+        <p><span class="l">Fix</span>Decide C4: app-local tools stay local (needs haven.v1.1 tool calls), or move the loop to the DART with Mailr tools exposed to it. Decided by ADR 0008: loop in the DART (<code>pi</code> via <code>slyyd</code>), app tools relayed (specs/002).</p></div></li>
 
       <li data-c="mailr" data-state="open"><span class="inum">I-15</span>
         <div class="ihead"><span class="comp">Mailr</span><h3>Hub records stale Mailr state</h3><span class="pill open">open</span></div>
@@ -674,9 +675,9 @@ sequenceDiagram
           <tr><td class="id">L-2</td><td class="k">Haven → Slyyd</td><td>RACP v1 over WSS 443, <code>/v1/racp/ws</code></td><td><code>contracts/racp/v1</code>, authored in hub (ADR 0006)</td><td><span class="pill prop">ADR 0005 proposed</span></td><td class="risk-med">Low on the wire: TLS ends inside the DART, SPKI pin from the QR. Medium if a pairing code is seen within its 5-10 min, or a <code>pdt1.</code> token is stolen; DPoP in v1.x binds it to the device. A stolen non-owner token cannot open a terminal (ADR 0007).</td></tr>
           <tr><td class="id">L-3</td><td class="k">Phone → Slyyd</td><td>RACP v1 through HavenKit</td><td>same as L-2</td><td><span class="pill open">direct today (I-17)</span></td><td class="risk-med">Medium. Token held by app code today; target: app-group Keychain via HavenKit.</td></tr>
           <tr><td class="id">L-4</td><td class="k">Edge router</td><td>TLS passthrough by SNI</td><td>-</td><td><span class="pill done">decided</span></td><td>None added. Holds no keys; sees only the DART hostname.</td></tr>
-          <tr><td class="id">L-5</td><td class="k">Slyyd → Pi-Host</td><td>Internal RPC, never leaves the VM</td><td>host-core internal</td><td><span class="pill done">decided</span></td><td>None on the network. Today the gateway relays device bearers to pi-host (I-03).</td></tr>
+          <tr><td class="id">L-5</td><td class="k">slyyd → pi</td><td><code>pi --mode rpc</code> (JSONL over stdio); loopback model gateway and MCP with per-process / per-session tokens</td><td>pi RPC (upstream), slyyd spec P</td><td><span class="pill done">decided</span></td><td>None on the network. <code>pi</code> runs as its own OS user and cannot read <code>slyyd</code>'s data (ADR 0012).</td></tr>
           <tr><td class="id">L-6</td><td class="k">Slyyd → steward / org</td><td>mTLS</td><td>-</td><td><span class="pill done">decided</span></td><td>Low. Both sides hold orchestrator-issued certificates.</td></tr>
-          <tr><td class="id">L-7</td><td class="k">Pi-Host → models</td><td>HTTPS</td><td>-</td><td><span class="pill done">decided</span></td><td class="risk-med">Low on the wire (WebPKI). The provider reads prompts: EU hosting is a contract question.</td></tr>
+          <tr><td class="id">L-7</td><td class="k">slyyd → models</td><td>HTTPS</td><td>-</td><td><span class="pill done">decided</span></td><td class="risk-med">Low on the wire (WebPKI). The provider reads prompts: EU hosting is a contract question.</td></tr>
           <tr><td class="id">L-8</td><td class="k">Slyyd → sources</td><td>Egress proxy adds the user's credential; SQL / SMB via broker</td><td>-</td><td><span class="pill done">decided</span></td><td class="risk-med">Medium. As strong as each source's TLS; allowlisted hosts only.</td></tr>
           <tr><td class="id">L-9</td><td class="k">Mailr → mail servers</td><td>IMAP / SMTP / CalDAV / CardDAV, TLS</td><td>-</td><td><span class="pill done">outside Haven</span></td><td class="risk-med">Medium. Depends on server TLS and STARTTLS handling; certificate errors must never be auto-accepted.</td></tr>
           <tr><td class="id">L-10</td><td class="k">Haven (macOS) TLS stack</td><td>SecureTransport</td><td>-</td><td><span class="pill open">P13</span></td><td>Low-medium. TLS 1.2 max; move to Network.framework before release.</td></tr>
@@ -771,7 +772,7 @@ sequenceDiagram
             <text class="lab w halo" x="410" y="66">pairing · device token · SPKI pin · Team ID</text>
             <path class="w bad" d="M390,235 H645 V182" marker-end="url(#cp-ahw)"/>
             <path class="w bad" d="M505,235 V182" marker-end="url(#cp-ahw)"/>
-            <text class="lab w halo" x="410" y="256">+ RACP defs · handler in Pi-Host</text>
+            <text class="lab w halo" x="410" y="256">+ RACP defs · handler in slyyd</text>
 
             <rect class="box" x="450" y="120" width="110" height="60" rx="8"/>
             <text class="t anchor-c" x="505" y="146">B1</text>
@@ -793,10 +794,10 @@ sequenceDiagram
             <rect class="box acc" x="1010" y="110" width="130" height="80" rx="8"/>
             <text class="t anchor-c" x="1075" y="138">Ask Haven</text>
             <text class="t anchor-c" x="1075" y="156">answered</text>
-            <text class="s anchor-c" x="1075" y="176">Mailr → Pi-Host</text>
+            <text class="s anchor-c" x="1075" y="176">Mailr → slyyd → pi</text>
           </svg>
         </div>
-        <figcaption>Critical path to the first milestone. Orange arrows show what each open decision gates. ADR 0005 gates B3 (gateway QR gains the SPKI pin) and B4 (pairing, keystore, RACP client). Spec 001 gates B1 (four new definitions in the RACP schema) and B3 (handler in Pi-Host). Not on the path: B0 repo fixes, B5 shared CI (needs the Team ID from P14), B6 desktop through Haven (needs ADR 0005).</figcaption>
+        <figcaption>Critical path to the first milestone. Orange arrows show what each open decision gates. ADR 0005 gates B3 (gateway QR gains the SPKI pin) and B4 (pairing, keystore, RACP client). Spec 001 gates B1 (four new definitions in the RACP schema) and B3 (handler in <code>slyyd</code>). Not on the path: B0 repo fixes, B5 shared CI (needs the Team ID from P14), B6 desktop through Haven (needs ADR 0005).</figcaption>
       </figure>
 
       <div class="tbl-scroll">
@@ -808,7 +809,7 @@ sequenceDiagram
               <td>RACP <code>completion/stream</code>, <code>completion/delta</code>, <code>completion/cancel</code>: messages and a class in, streamed text out. No session, tools or transcript. Haven maps <code>chat/stream</code> onto it. Slyyd meters usage per <code>app</code>.</td></tr>
             <tr><th scope="row">Unblocks</th>
               <td>B4 Haven phase 3, B6 desktop via Haven, P3 HavenKit on mobile. Closes I-05 and I-25 and starts fixing I-17.</td>
-              <td>B1 RACP generation incl. completion, the Pi-Host handler in B3, and <code>chat/stream</code> in B4. Closes I-04. Mailr and Shot get AI.</td></tr>
+              <td>B1 RACP generation incl. completion, the <code>slyyd</code> handler in B3, and <code>chat/stream</code> in B4. Closes I-04. Mailr and Shot get AI.</td></tr>
             <tr><th scope="row">For</th>
               <td><ul><li>Reuses what gateway mode already built: pairing, roles, device list, revoke (4401).</li><li>No OAuth server for v1.</li><li>A paired Haven can't open a terminal (ADR 0007).</li></ul></td>
               <td><ul><li>Small and additive: the schema stays v1, and it's one hub PR now (ADR 0006).</li><li>Matches haven.v1 <code>chat/*</code> one to one, apart from field case.</li><li>Can be built and tested on the desktop gateway with an owner device before Haven exists.</li></ul></td></tr>
@@ -830,8 +831,8 @@ sequenceDiagram
           <h3>How they interact</h3>
           <ol class="spec">
             <li>Each is useless alone for the milestone: spec 001 is the call, ADR 0005 is the line it travels on. They meet in B4.</li>
-            <li>Spec 001 can go first: schema, generator and Pi-Host handler can be tested on today's gateway with an owner device.</li>
-            <li>ADR 0005 names the gateway listener as the endpoint. Today Pi-Host checks the tokens (I-03); B3 moves that into Slyyd without changing the ADR.</li>
+            <li>Spec 001 can go first: schema and generator now; the <code>slyyd</code> handler with B3.</li>
+            <li>ADR 0005 names the gateway listener as the endpoint. Today slyy-desktop's Pi-Host checks the tokens (I-03); in the DART <code>slyyd</code> does (ADR 0012), without changing ADR 0005.</li>
             <li>ADR 0007 already limits what a paired Haven can do; ADR 0005 only has to say pairing never grants the terminal scope.</li>
           </ol>
         </div>
@@ -839,7 +840,7 @@ sequenceDiagram
           <h3>Options</h3>
           <ol class="spec">
             <li><b>A. Accept both with the fixes above.</b> <span class="pill dec">recommended</span> The whole chain B1 → B3 → B4 → B2 can start. Risk stays medium (bearer token) until DPoP in v1.x.</li>
-            <li><b>B. Accept spec 001 now, hold ADR 0005.</b> B1 and the Pi-Host handler move ahead; B4 and the milestone wait on the link.</li>
+            <li><b>B. Accept spec 001 now, hold ADR 0005.</b> B1 and the <code>slyyd</code> handler move ahead; B4 and the milestone wait on the link.</li>
             <li><b>C. Replace ADR 0005 with OAuth + DPoP now</b> (client_conduit option C). Lowest token risk from day one, but it needs an OAuth server and Secure Enclave / TPM work first; the milestone moves out by months.</li>
             <li><b>D. Hold both.</b> Only B0, haven.v1 generation and the slyyd seed go ahead.</li>
           </ol>

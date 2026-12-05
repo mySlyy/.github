@@ -10,7 +10,7 @@ source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packa
 
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
-sha256 = "a5ce0f8085ca56733f37752da88c899fcaf1e51c127c20a09c99aabc10ee78fb"
+sha256 = "c4b2b840942c5d369ecff464f8cc9a5ab60679db112d546c057da2b62fc8e857"
 source = "authored here; socket table is macOS only since ADR 0011"
 
 # role: server | client
@@ -18,7 +18,7 @@ source = "authored here; socket table is macOS only since ADR 0011"
 repo = "mySlyy/slyy-desktop"
 version = "0.23.0-beta.2"
 uses = [
-  { contract = "racp-v1", role = "server", note = "apps/pi-host; fixture d0bf6220... = this contract's $defs in the pre-ADR-0006 flat layout; TypeBox generated from here in B1" },
+  { contract = "racp-v1", role = "server", note = "apps/pi-host, local-only desktop (the DART's server is slyyd, ADR 0012); fixture d0bf6220... = this contract's $defs in the pre-ADR-0006 flat layout; TypeBox generated from here in B1" },
   { contract = "racp-v1", role = "client", note = "gateway desktop build, through Haven pass-through (ADR 0003)" },
 ]
 

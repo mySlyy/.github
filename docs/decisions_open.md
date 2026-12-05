@@ -30,9 +30,9 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | A3 | RC4 as admin plane | Replace or manage orchestrator; repo; one per customer or shared | Platform |
 | A4 | Orchestrator | K8s + Kata + operator (proposed) vs Nomad + Firecracker vs custom | Platform |
 | A5 | Mobile platforms first | iOS, Android, both | Product |
-| A6 | Tool-policy enforcement in Pi-Host | Record the harness exception as a decision | Core |
+| A6 | Tool-policy enforcement in `slyyd` (ADR 0012) | `slyyd` exposes only allowed tools to `pi`; record the harness exception as a decision | Core |
 | A7 | Latency targets | First token < 1.5 s p95 warm, < 2.5 s suspended | Core |
-| A8 | Inbox (letterbox) for async work and waking a DART without a client | Proposed in `architecture/dart.md`: one SQLite inbox per DART, Pi-Host dispatcher, org VM stores events and asks the operator to wake; depends on A4 | Core / Platform |
+| A8 | Inbox (letterbox) for async work and waking a DART without a client | Proposed in `architecture/dart.md`: one SQLite inbox per DART in `slyyd`, which dispatches `pi` runs, org VM stores events and asks the operator to wake; depends on A4 | Core / Platform |
 
 ## Closed
 
