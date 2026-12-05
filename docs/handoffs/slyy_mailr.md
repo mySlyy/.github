@@ -1,36 +1,73 @@
-# Handoff: Slyy Mailr
+# Brief: Slyy Mailr (the first app on the chain)
 
-As of 2026-11-29. Repo [mySlyy/slyy-mailr](https://github.com/mySlyy/slyy-mailr), Swift, macOS + iOS.
+Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-mailr](https://github.com/mySlyy/slyy-mailr),
+Swift, macOS + iOS; the assistant is **macOS only** (ADR 0010, and iOS has no Haven).
+HEAD `6634bcd`, version 0.13.8. The hub wins on anything cross-repo (ADR 0001).
 
-## State
+## Why it matters right now
 
-| Item | Value |
+Mailr is the finished end of chain #1 and is **idle, waiting on the other three links**. Its own
+spec says so: *"Ask Haven waits for haven.v1.1 (`assist/run`) in Haven and Pi-Host."* Until Haven
+dispatches `assist/*`, every run fails `-32601` and the UI says "Ask Haven is not available yet."
+
+## Haven integration, as built
+
+| Piece | Path |
 | --- | --- |
-| `main` | `70b7a21` Release 0.11.9 (latest tag `v0.11.8`: tag for 0.11.9 missing) |
-| Stale branch | `feat/contact-messages`: 1 ahead, 67 behind `main` (its commit `10a66b9` looks superseded by later contact work); merge or delete |
-| Packages | `Packages/SlyyMailKit` (IMAP, SMTP, CalDAV, CardDAV, Haven client) |
-| Own docs | `Docs/project-book/` (spec, wireframe copies, backlog, analytics, review + cleanup data), built by `build.py` into the Project Book page |
-| Tooling | `Tools/slyy-analytics`: reusable code analytics (size, history, coverage, deps, security) |
+| Client | `Packages/SlyyMailKit/Sources/SlyyMailKit/Haven/HavenClient.swift` (actor) |
+| Generated types | `.../Haven/HavenV1.generated.swift` - **never hand-edit** |
+| App-side logic | `.../Haven/MailAssistant.swift` (prompt building, tools, proposal parsing) |
+| Transport | `.../Transport/FDByteStream.swift` - unix socket, NDJSON |
+| UI | `App/Sources/Views/AskHavenView.swift`; bars in `ComposeView`, `MessageDetailView`; `HavenAnswerView` from search. Connection lifecycle in `AppModel.swift` (`HavenState`, `connectHaven()`) |
+| Tests | `Packages/SlyyMailKit/Tests/SlyyMailKitTests/HavenTests.swift` - `FakeHaven` opens a real `AF_UNIX` socket and scripts NDJSON pairs |
 
-28 + 29.11: 151 commits, 0.6.1 → 0.11.9. Cleanup C1-C11 done, review R1-R7 fixed, Mailr CRIE (44 findings) fixed in 0.11.0. Rest is mail/calendar/contacts features.
+- Protocol `haven.v1.1`; compatibility is checked on **major.minor**, so `haven.v1.3` is accepted
+  and `haven.v2` throws. `-32601` maps to `.notAvailable`.
+- Socket: the app-group container keyed by the running app's signed Team ID; `HAVEN_SOCKET`
+  overrides.
+- **Methods it actually sends:** `haven/initialize`, `assist/run`, `assist/cancel`,
+  `assist/confirm`. It answers the server request `app_tools/call`.
+- Its own tools, read-only: `mailr__search_mail {query}`, `mailr__read_mail {ref}`.
+- Human-in-the-loop by construction: drafts are inserted by an explicit button, events open the
+  editor, and an `action` proposal needs a two-step confirm before `assist/confirm`.
 
-## Touch points with the other repos
+## Outstanding here
 
-| Topic | Where | State |
-| --- | --- | --- |
-| haven.v1 client | `SlyyMailKit/Haven/HavenClient.swift`, `JSONValue.swift` | Hand-written. Unchanged since 0.6.1. Still incompatible with havend (hub C3): calls `sources/list`, `tools/list`, `tools/call`; never calls `grants/request`; uses `streamId`; env var `SLYY_HAVEN_SOCKET` |
-| App-local agent loop | `SlyyMailKit/Haven/MailAssistant.swift` | Own tool loop, class `smart`, own mail tools (hub C4) |
-| Signing / notarize CI | repo workflows | Copy of the per-repo macOS job (hub CRIE R: one reusable workflow) |
-| Video / meeting links | app settings | Own meeting link, no Slyy dependency |
+1. **`grants/request` is never called.** The constant exists in the generated types; no call site
+   exists in `HavenClient` or anywhere else. ADR 0008 §3 requires the app's `agent` grant, and the
+   contract already expects an app to call `grants/request` and wait for `grants/decided` on
+   `pending`. Without it the first real run is refused. This is the B2 remainder.
+2. **B7:** re-vendor `contracts/haven.v1.schema.json`, bump `contracts/hub_ref` to the hub commit
+   that carries ADR 0010 and specs/002, regenerate. The haven.v1 edit is `x-transport` metadata
+   only, so expect **no diff** in `HavenV1.generated.swift` - the pin is what changes.
+3. Drop the Linux sentence from `README.md:15` (ADR 0010).
+4. Stale branches on origin: `feat/contact-messages`, `feat/b1-haven-v1-types` - merge or delete.
 
-## Open, for the unified session
+## Repo rules
 
-1. Replace `HavenClient` with generated HavenKit once `contracts/haven/v1/haven.schema.json` exists (U-A1).
-2. C4 decided (ADR 0008, 2026-12-03): Mailr's `assist/*` proposal is haven.v1.1 in the hub. B1: generate `HavenV1` Swift types; B2: send `app` (not `client`) in `haven/initialize`, read numeric error codes (not `data.code`), ask for `haven.v1.1`, `HAVEN_SOCKET`, `grants/request`.
-3. Tag `v0.11.9`; merge or delete `feat/contact-messages`.
-4. Mark the Project Book's old architecture section (web PWA + Node + Tauri) historical (hub C6).
+- `contracts/hub_ref` pins the hub commit; `.github/workflows/build.yml:44-56` clones the hub at
+  that SHA and runs `gen_contracts.py verify`, failing if the vendored schema's hash or the
+  generated file drift. Re-vendor and regenerate, never hand-patch.
+- `CLAUDE.md` in this repo is about the `bugs@slyy.ai` triage workflow, not Haven. Do not look
+  for integration rules there; they are in `docs/project-book/spec.html` and
+  `docs/proposals/haven-v1.1-app-tools.md` (the latter is history - the hub schema wins).
+- Both CI workflows are `macos-15` already.
+
+## Build and test
+
+```sh
+brew install xcodegen && xcodegen generate && open SlyyMail.xcodeproj
+swift test --package-path Packages/SlyyMailKit      # core only, no Xcode needed
+SLYY_IT=1 swift test --package-path Packages/SlyyMailKit   # + Tools/dev-servers
+```
+
+## Acceptance for chain #1
+
+Open a thread, press ⌘J, ask something that forces `mailr__search_mail`. Expect streamed text in
+`AskHavenView`, numbered sources, exactly one `app_tools/call` round trip served by
+`MailAssistant`, and a proposal card whose approval sends one `assist/confirm`.
 
 ## Sources
 
 - Mailr coding session: https://claude.ai/code/cshk_01QvF39BhhqKGbr78Kij3V8X57w5rfAhGCGwqfWPdhCW3u
-- The artifact linked from that session is the **Desktop wireframes** canvas (https://claude.ai/artifact/7yfV67qxuqKTVbsANcKoum, 20 artboards incl. 8 Mobile*), not a Mailr page. Mailr's own canvas: https://claude.ai/artifact/4uEdFGq4abjGre83GPsda3; Project Book: https://claude.ai/artifact/4QHky2pUAWPXuEztduLXyy
+- Mailr canvas: https://claude.ai/artifact/4uEdFGq4abjGre83GPsda3 · Project Book: https://claude.ai/artifact/4QHky2pUAWPXuEztduLXyy

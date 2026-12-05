@@ -24,4 +24,4 @@ From the architecture page, 2026-11-28. Nothing here is implemented unless the r
 | Core | Workspace sandbox + per-user microVMs | Namespace sandbox per workspace; K8s + Kata + operator | A4 |
 | Core | Update safety | Snapshot before each version (keep 3), restore in Settings, one-time import from `~/.pi-desktop` | none |
 | Clients | Mobile MVP + gateway desktop branch | SwiftUI / Compose ~2–6 MB: pairing, sessions, transcript, approvals, push | A5, C2, C5 |
-| Ops | Upstream sync | PI-Desktop 0.24 merged; weekly after v1; releases to mySlyy/releases (now public) | `SLYY_RELEASES_TOKEN` |
+| Ops | Upstream sync | PI-Desktop 0.24 merged (upstream = PI-Desktop, not `pi`; ADR 0009); weekly after v1; releases to mySlyy/releases (now public) | `SLYY_RELEASES_TOKEN` |

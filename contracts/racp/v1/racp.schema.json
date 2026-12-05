@@ -164,9 +164,12 @@
       "spec": "§10"
     },
     "tools/advertise": {
-      "role": "owner",
+      "role": "controller",
       "profile": "v1",
-      "mutation": true
+      "mutation": true,
+      "params": "ToolsAdvertiseParams",
+      "result": "ToolsAdvertiseResult",
+      "spec": "hub specs/002. Two profiles by role: owner relays its own MCP and plugin tools (spec 19 §9.4, unchanged); controller relays one app run's tools, names <agent>__<tool> matching the session's agent profile, only from the connection that created the session, dropped when the turn ends. All or nothing: one bad name rejects the set (INVALID_ARGUMENT); a name taken by a Host or data-source tool is CONFLICT. Frozen at turn/start."
     },
     "session/revoke": {
       "role": "owner",
@@ -346,7 +349,9 @@
       "spec": "§9"
     },
     "tool/execute": {
-      "spec": "§9.4 relayed tool execution"
+      "params": "ToolExecuteParams",
+      "result": "ToolExecuteResult",
+      "spec": "§9.4 relayed tool execution; hub specs/002 for the controller profile. Host permission decision precedes the relay; deadline is the tool's own timeout (default 30 s); no answer or a gone connection fails the tool with TOOL_FAILED and the turn continues; never retried on another connection."
     }
   },
   "x-notifications": {
@@ -3268,6 +3273,151 @@
       ],
       "properties": {
         "cancelled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RelayedTool": {
+      "type": "object",
+      "required": [
+        "name",
+        "description",
+        "inputSchema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*__[a-z0-9_]+$",
+          "maxLength": 64
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolsAdvertiseParams": {
+      "type": "object",
+      "required": [
+        "context",
+        "sessionId",
+        "tools"
+      ],
+      "properties": {
+        "context": {
+          "type": "object",
+          "required": [
+            "requestId",
+            "idempotencyKey"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "traceparent": {
+              "type": "string"
+            }
+          }
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tools": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/RelayedTool"
+          }
+        },
+        "app": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolsAdvertiseResult": {
+      "type": "object",
+      "required": [
+        "tools"
+      ],
+      "properties": {
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolExecuteParams": {
+      "type": "object",
+      "required": [
+        "executionId",
+        "sessionId",
+        "turnId",
+        "toolCallId",
+        "toolName",
+        "args"
+      ],
+      "properties": {
+        "executionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turnId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolCallId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toolName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "ToolExecuteResult": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "properties": {}
+        },
+        "isError": {
           "type": "boolean"
         }
       },

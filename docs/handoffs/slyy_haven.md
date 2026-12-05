@@ -1,49 +1,86 @@
-# Handoff: Slyy Haven
+# Brief: Slyy Haven (the device conduit)
 
-As of 2026-11-29. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven), Rust (+ AppKit tray planned).
+Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven),
+Rust + AppKit, **macOS only** (ADR 0010). HEAD `cf2c85c` (merge of PR #8), version 0.1.0, untagged.
+The hub wins on anything cross-repo (ADR 0001).
 
-## State
+## What it is
 
-| Item | Value |
+The only path from a Slyy app to the user's DART (ADR 0003). Apps speak haven.v1 over a local
+NDJSON socket; Haven speaks RACP v1 to Slyyd over WSS 443. It runs no model and no agent loop, and
+holds exactly one secret: its own `pdt1.` device token, in the Keychain.
+
+| Crate | Role | Platform |
+| --- | --- | --- |
+| `crates/haven-core` | JSON, JSON-RPC/NDJSON, HTTP/1.1, RFC 6455 WS, SHA-1/SHA-256/base64, grants, generated types. **Zero dependencies, platform-free.** Also Slyyd's shared dependency (ADR 0012) | any |
+| `crates/havend` | The daemon, and the `haven` CLI via `argv[0]`. All OS code lives here | macOS |
+
+## State: what works, what does not
+
+| Area | State |
 | --- | --- |
-| `main` | `369afcb` merge of PR #1 (phase 2: local broker, per-app grants, app identity; Haven holds no secrets) |
-| Version | 0.1.0, untagged |
-| Crates | `haven-core`, `havend` (daemon + `haven` CLI) |
-| Size | release `havend` 459,720 B on Linux x86-64 (rustc 1.97) |
-| haven.v1 methods (server) | `haven/initialize`, `models/list`, `grants/request`, `grants/list`, `grants/decide`, `grants/revoke`, `config/get`, `config/set`, `chat/stream`, `chat/cancel`; notifications `grants/decided`, `chat/delta` |
-| Phase 3 (RACP client to Slyyd) | not built; `chat/stream` returns `SLYYD_UNAVAILABLE` after the grant check |
+| haven.v1 server | `haven/initialize`, `models/list`, `grants/{request,list,decide,revoke}`, `config/{get,set}`, `chat/stream`, `chat/cancel`, `link/{pair,status,unpair}`; notifications `grants/decided`, `chat/delta`. Dispatch table: `crates/havend/src/server.rs:199-299` |
+| RACP link (phase 3) | **Shipped** in PR #8 / `aca5367`: own WS client (`haven-core/src/ws.rs`), OS TLS, SPKI pin with `spki`/`spki_next` rotation checked *before* the token is sent (`haven-core/src/link.rs:177-198`), `pdt1.` bearer on the upgrade, subprotocol `pi-racp.v1.jsonrpc`, backoff 1 s→60 s, 25 s pings, close code 4401 = revoked. State machine `Link::run()` at `havend/src/link.rs:647-685` |
+| `assist/*` | **The gap.** `assist/run|cancel|confirm`, `assist/event` and the server request `app_tools/call` are generated into `haven-core/src/proto.rs` but have **no dispatch arm** in `server.rs`, so they return `-32601`. Mailr maps that to "Ask Haven is not available yet" |
+| `link/changed` | Declared in the schema, **never emitted**. No sender exists |
+| `chat/stream` | Grant-checks, then needs RACP `completion/stream` in the DART (specs/001), which does not exist yet |
+| Device key | A bearer token only. No Secure Enclave keypair, no DPoP - deferred to v1.x (ADR 0005) |
 
-## CRIE review 2026-11-29 (repo-level, from the Haven spec page)
+Grants: `grants/request` → Granted / Denied (24 h cooldown) / Ask; pending capped at 64, TTL 1 h;
+decisions persisted to `grants.json` (0600, atomic rename) **before** being applied and before
+waiters are notified. "Haven only" methods require Haven's own signed binary.
 
-Top 5, all small:
+## Your next job (B4-assist, after B3)
 
-1. I1: weak writers for pending requests, send `grants/decided` after unlocking, socket write timeout. Fixes E1 (one stuck app hangs the daemon) and E2 (pending requests leak fds). +352 B.
-2. E3: cap JSON object members at 1024 (O(n²) duplicate-key check: 2.6 MB → 71 s). +16 B.
-3. R1: pending requests in a `Vec` instead of `HashMap`. −12,504 B.
-4. C1 + C2: "only Haven may decide" keyed on executable path (any same-user process can approve itself; breaks after atomic update on Linux). Use the macOS signing identifier; resolve own path once.
-5. C6/C7 + E9: provider-era leftovers in README/comments ("owns API keys", Ollama, Anthropic/OpenAI); three size targets (1.25 MB / 825 KB / 1 MB); prebuilt cargo-fuzz, lint the macOS target.
+1. Dispatch `assist/run|cancel|confirm` in `server.rs`. Types already exist - do not hand-edit
+   `proto.rs`.
+2. Map to RACP per ADR 0008's table and specs/002: `assist/run` → `session/create` +
+   `tools/advertise` (controller profile, names `mailr__*`) + `turn/start`; `session/event` →
+   `assist/event`; the `tool/execute` server request → `app_tools/call` and the answer back;
+   `assist/confirm` → `approval/respond {allow-once}`; `assist/cancel` → `turn/cancel`.
+3. Haven owns the case translation: RACP camelCase ↔ haven.v1 snake_case, and RACP
+   `{result, isError}` ↔ haven.v1 `{content, is_error}`.
+4. Gate `app_tools/call` on the app having initialized with `capabilities.app_tools`, and expect a
+   call to arrive **before** the `assist/run` response. Time out at 30 s, cap by
+   `max_message_bytes`, drop calls for runs that ended.
+5. Emit `link/changed`.
 
-Full table (C1-C10, R1-R6, I1-I5, E1-E10) stays in the spec page's "CRIE review" tab until copied to `slyy-haven/docs/CRIE/`.
+Also outstanding: delete the Linux backends and restructure CI (B7, ADR 0010). Note the trap -
+once `tls/linux.rs` and the libsecret backend are gone, `havend` no longer builds for Linux, so
+the ubuntu job's `cargo test --workspace`, `cargo build --release`, `size-check.sh` **and its
+`--workspace --all-targets` clippy** all stop working there. Scope the ubuntu clippy to
+`-p haven-core` (or keep only the `--target aarch64-apple-darwin` pass) and move the rest to the
+macOS job. The `fuzz` job is unaffected: it only fuzzes `haven-core`.
 
-Phase-3 notes from the review: WS handshake needs SHA-1 + base64 (1-2 KB); `write_request` hard-codes `Connection: close`; one I/O thread with a write queue for many apps on one connection; SecureTransport has no TLS 1.3 (P13: Network.framework could also give the WebSocket).
+## Repo rules (do not violate)
 
-## Touch points with the other repos
+- **No serde, no tokio, no rustls, no regex, no chrono.** `deny.toml` bans them. Concurrency is
+  threads. OS TLS via `dlopen`, own WebSocket code.
+- **Size is a gate, not a goal:** `size-check.sh` fails above 512 KB. `havend` was 459,720 B
+  before the Linux deletion; record the new number here afterwards.
+- Generated files (`proto.rs`, `racp.rs`) come from the hub schema via `gen_contracts.py`.
+  Re-vendor the schema and bump `contracts/hub_ref` instead of editing them.
+- Every hand-written parser on a trust boundary gets a fuzz target; there are five
+  (`json`, `rpc`, `http`, `grants`, `ws`).
 
-| Topic | State |
-| --- | --- |
-| haven.v1 schema | Written in hub (`contracts/haven/v1`); havend to generate from it (B1) and add `chat/cancel`, `stream_id` |
-| RACP client | Phase 3; P2, P5, P6, P7 decided (ADR 0005): pair by QR, `pdt1.` in OS keystore, SPKI pins incl. rotation, state `repair_needed`; `chat/stream` → RACP `completion/stream` (specs/001). Needs a Slyyd to talk to (B3) |
-| App identity | C1 (Haven CRIE) and P14 are the same fix; P14 decided (ADR 0005): one Team ID + app group, identity by signing identifier |
-| Spec + build plan | Still only in the claude.ai page; ADR 0001 says move to `slyy-haven/docs/` (not done) |
+## Build and test
 
-## Open, for the unified session
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release                       # target/release/havend
+HAVEN_SOCKET=/tmp/h.sock target/release/havend &
+haven status | doctor | grants list | pair '<code>'
+```
 
-1. Fix Haven CRIE top 5 (repo-local, no cross-repo dependency). Also: strip format/bidi characters (Unicode Cf) from the app name, not only control chars (`server.rs` `initialize`); consent sheet leads with the verified app key.
-2. Move spec, build plan and CRIE tab into `slyy-haven/docs/`.
-3. Phase 3 after U-A3 / U-A4 (Slyyd endpoint and device credential decided).
-4. haven.v1.1 (ADR 0008): serve `assist/*`, send `assist/event`, call apps with `app_tools/call` (30 s timeout, size cap, only tools listed in the run, names `<agent>__*`); map to RACP per the ADR table (B4).
+## Known-stale in this repo
+
+`docs/spec.md`'s requirement table still marks L1-L3 and M1-M2 as "Phase 3" (future). They
+shipped. `README.md` is right; fix the spec table. `docs/CRIE/2026-11-29.md` is fully resolved
+(all items closed 2026-12-04), and its C1/C2 dual-platform identity problem disappears with
+ADR 0010.
 
 ## Sources
 
 - Haven analysis session: https://claude.ai/code/cshk_01QvF398xWEdnYLymxqMEYzx7p1nUc8THcNTV4pbgUYT6E
-- Spec page (tabs: spec, build plan, CRIE review 2026-11-29): https://claude.ai/artifact/VJs8JiHLpNo2aT6z4j8ZZG
+- Spec page (spec, build plan, CRIE review): https://claude.ai/artifact/VJs8JiHLpNo2aT6z4j8ZZG
