@@ -29,6 +29,6 @@ Mailr (summarise, draft) and later Shot need a plain model call: messages in, st
 
 1. Hub: schema entries above, hash in `compat/matrix.toml` (done with this spec).
 2. B1: generate the new types in all repos.
-3. B3 Slyyd: handler in Pi-Host (model calls live there), idempotency, stream cap, metering in Slyyd.
+3. B3 Slyyd: handler in `slyyd`'s model gateway, no pi process (amended by ADR 0009; only `slyyd` calls providers), idempotency, stream cap, metering.
 4. B4 Haven phase 3: `chat/stream` → `completion/stream`, `chat/cancel` → `completion/cancel`.
 5. Haven haven.v1: `ModelClass` keeps four values; Haven answers `vision` / `embed` with an error until the RACP side has them.

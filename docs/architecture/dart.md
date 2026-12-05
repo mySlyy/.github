@@ -1,16 +1,15 @@
 # DART: Disposable Agent Runtime
 
-One microVM per user. The VM is disposable, the user's data is not. As of 2026-11-28.
+One microVM per user. The VM is disposable, the user's data is not. As of 2026-12-05. Runs exactly `slyyd` and pi (ADR 0009); functional spec `../slyyd/spec.md`.
 
 ## Anatomy
 
 | Layer | Kind |
 | --- | --- |
-| Slyyd (Rust gateway, user mode) | read-only image |
-| Pi-Host + Node runtime | read-only image |
-| Workspace runners, one sandbox each | read-only toolchain |
+| `slyyd` (Rust, ≤ 1 MB, host-core inside, uid `slyyd`) | read-only image |
+| pi (upstream, unmodified, pinned) + Node runtime, uid `pi` | read-only image |
 | Guest kernel + minimal rootfs | read-only image |
-| User data volume: SQLite, user space, workspaces, credentials | persistent, snapshotted, own key per volume |
+| User data volume: SQLite, user space, pi session files, credentials (`slyyd` only, 0700) | persistent, snapshotted, own key per volume |
 
 ## Upgrade a DART
 
@@ -52,9 +51,9 @@ Open: orchestrator choice, tied to the RC4 admin-plane decision (A3).
 | --- | --- | --- | --- |
 | Client → edge → DART | 10–30 ms (EU) | One long-lived WebSocket per device | Clients, edge |
 | Wake suspended VM | ~1 s cold | Pre-wake on focus / typing; keep active users warm | Clients, edge, orchestrator |
-| Build context | 50–500 ms+ | Fewer sources; retrieval while typing; cached schemas | Slyyd, Pi-Host |
-| Model first token | 0.3–3 s | Prompt caching on stable instruction prefix; fast model for simple turns; EU hosting | Pi-Host, provider |
-| Tool calls | 0.2–2 s each | Parallel calls, kept-alive connections, cached schemas | Pi-Host, runner, proxy |
+| Build context | 50–500 ms+ | Fewer sources; retrieval while typing; cached schemas; warm pi process | `slyyd`, pi |
+| Model first token | 0.3–3 s | Prompt caching on stable instruction prefix; fast model for simple turns; EU hosting; one-shot calls skip pi | `slyyd` model gateway, provider |
+| Tool calls | 0.2–2 s each | Parallel calls, kept-alive connections, cached schemas | pi, `slyyd` MCP server + proxy |
 | Render stream | lag on long answers | Render per frame, never whole transcript per token | Desktop, mobile |
 
 Proposed targets: first token < 1.5 s p95 warm, < 2.5 s from suspended. Metrics only (no content) into RC4's Prometheus.
@@ -64,7 +63,7 @@ Proposed targets: first token < 1.5 s p95 warm, < 2.5 s from suspended. Metrics 
 Proposed, open as A8. Sources never call the agent; they write a row.
 
 - Triggers: webhook (handler writes a row, 200 OK), timer (scheduler), human (approval answer), run (subagent done → checkpoint). All land in one inbox per DART: SQLite table in Slyyd, dedupe on source id.
-- Worker: Pi-Host, started by Slyyd as dispatcher (up to N runs). A run ends in send, quiet or defer.
+- Worker: pi, started by `slyyd` as dispatcher (up to N runs). A run ends in send, quiet or defer.
 - Waking without a client: event stored first outside the DART (org VM, e.g. NATS JetStream `dart.<id>.inbox`), then org VM asks the operator to ensure the DART runs; Slyyd pulls over mTLS, acks after commit. Before suspend Slyyd registers its next timer (`wakeAt`) with the operator.
 - Fixes today's gap: desktop schedules run only while the app is open.
 - Fits: helpdesk triage, AP invoices, onboarding mails, mail assistant, migration checks. Not live chat.

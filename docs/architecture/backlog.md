@@ -20,8 +20,8 @@ From the architecture page, 2026-11-28. Nothing here is implemented unless the r
 | Extension | Exchange on-prem | EWS via broker as the user, or IMAP only | EWS in v1 or IMAP first |
 | Core | Lineage and spaces graphs | Node / edge tables in host-core; stricter scope on edges; lineage to AUD | none |
 | Core | Cross-source entity graph, GraphRAG | Start inside migrations; GraphRAG only after A/B vs embeddings | When; success metric |
-| Core | Tool-policy enforcement in Pi-Host | Signed policies; Pi-Host registers only allowed tools; changes in `packages/agent-runtime` | A6 |
-| Core | Workspace sandbox + per-user microVMs | Namespace sandbox per workspace; K8s + Kata + operator | A4 |
+| Core | Tool-policy enforcement | Decided (ADR 0009): outside pi; `slyyd` sets `--tools` per profile, serves only allowed MCP tools, gates writes by approval | none |
+| Core | Per-user microVMs | K8s + Kata + operator; per-workspace sandboxes dropped (ADR 0009: DART = `slyyd` + pi, uid `pi` is the boundary) | A4 |
 | Core | Update safety | Snapshot before each version (keep 3), restore in Settings, one-time import from `~/.pi-desktop` | none |
 | Clients | Mobile MVP + gateway desktop branch | SwiftUI / Compose ~2–6 MB: pairing, sessions, transcript, approvals, push | A5, C2, C5 |
 | Ops | Upstream sync | PI-Desktop 0.24 merged; weekly after v1; releases to mySlyy/releases (now public) | `SLYY_RELEASES_TOKEN` |

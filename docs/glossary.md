@@ -4,10 +4,11 @@ One name per thing. Use the bold name in new docs and code comments; the others 
 
 | Name | Meaning | Aliases seen |
 | --- | --- | --- |
-| **DART** | Disposable Agent Runtime: the per-user microVM holding Slyyd, Pi-Host, workspace sandboxes and the user data volume | user microVM, user VM, Slyy VM |
-| **Slyyd** | Rust gateway inside the DART (host-core in gateway mode). Also runs in steward, org and audit mode | Rust gateway, host-core gateway mode, Slyy Host (slyy-mo README) |
-| **Pi-Host** | Pi agent runtime (Node) behind Slyyd; runs agents and model calls | pi-host, `apps/pi-host`, pi sidecar |
-| **host-core** | Rust crate in slyy-desktop that becomes Slyyd (ADR 0004) | `pi-desktop-host-core` (package name) |
+| **DART** | Disposable Agent Runtime: the per-user microVM holding exactly `slyyd`, pi and the user data volume (ADR 0009) | user microVM, user VM, Slyy VM |
+| **Slyyd** | One Rust binary (`slyyd`, ≤ 1 MB, host-core inside) in the DART: RACP server, devices, policy, approvals, secrets, model gateway, MCP tool server. Later also steward, org and audit mode | Rust gateway, host-core gateway mode, Slyy Host (slyy-mo README) |
+| **Pi-Host** | On the DART: upstream `earendil-works/pi`, unmodified, pinned, run by `slyyd` as `pi --mode rpc`; runs agent loops, calls models only through `slyyd` (ADR 0009). slyy-desktop's `apps/pi-host` is reference code, not shipped | pi, pi-host, `apps/pi-host`, pi sidecar |
+| **Agent profile** | `slyyd` config for a pi run: system prompt, model class, tool allowlist, MCP tools (e.g. `mailr`) | Pi-Host agent profile |
+| **host-core** | Rust crate in slyy-desktop (13.2 MB) that seeds `slyyd` and is slimmed into it (ADR 0004, 0009) | `pi-desktop-host-core` (package name) |
 | **Slyy Desktop** | Desktop app, rebrand of upstream vastsa/PI-Desktop | PI-Desktop |
 | **Slyy Haven** | Local device conduit; daemon `havend`, CLI `haven`, tray app `Slyy Haven.app` | Haven, Haven Lite |
 | **Haven (Mailr assistant)** | Mailr's "Ask Haven" AI feature, which calls Slyy Haven | Ask Haven |

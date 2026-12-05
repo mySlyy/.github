@@ -1,6 +1,6 @@
 # 0003 All clients reach the DART only through Haven
 
-Status: accepted · Date: 2026-11-28 · Closes: P1, C1, C2 (P3 narrowed)
+Status: accepted, amended by 0009 (`slyyd` calls the models, not Pi-Host) · Date: 2026-11-28 · Closes: P1, C1, C2 (P3 narrowed)
 
 ## Context
 
