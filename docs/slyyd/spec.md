@@ -22,6 +22,7 @@ Goals
 - Model calls by class (`fast`, `smart`) with idempotency and metering per app (spec 001).
 - Agent runs for app assistants on Pi-Host, with the app's read-only tools relayed through Haven and writes only after user confirmation (ADR 0008).
 - Secrets stay in the DART: provider keys, source credentials, MCP auth. Never sent to a device.
+- Small: the `slyyd` binary is ≤ 1 MB per architecture (decision 2026-12-05). Pi-Host, its Node runtime and host-core are separate processes in the DART image and do not count.
 
 Non-goals
 
@@ -37,12 +38,13 @@ Non-goals
 Haven (per device) ──RACP v1, WSS 443, bearer pdt1., SPKI-pinned──► edge router (SNI passthrough, wake)
                                                                         │
 DART ───────────────────────────────────────────────────────────────────▼──────────────
-  Slyyd front door (Rust): TLS, upgrade checks, throttle, connection cap
-        │ ws:// loopback
-  RACP server: pairing, devices, sessions, turns, events, approvals, completion/*
+  slyyd (Rust, ≤ 1 MB): TLS, upgrade checks, throttle, device auth, pairing,
+  scopes, completion routing + idempotency + metering, audit out
+        │ ws:// loopback, principal passed by slyyd
+  Pi-Host RACP server (TypeScript): sessions, turns, events, approvals
         │ stdio RPC                         │ agent sidecar
-  host-core (Rust): SQLite, secrets,      Pi agent runtime (Node): loop, model calls,
-  permissions, audit, usage               tools, agent profiles
+  host-core (Rust, ~13 MB, not slyyd):    Pi agent runtime (Node): loop, model calls,
+  SQLite, secrets, permissions, usage     tools, agent profiles
         │
   egress proxy (user's credential) ──► data sources          providers ◄── model calls
 ```
@@ -56,7 +58,7 @@ DART ─────────────────────────
 | SQLite, secrets (AES-256-GCM, machine key), permissions, audit table, usage records | `crates/host-core` (spawned by pi-host over stdio) | Rust |
 | Agent loop, model calls | `packages/agent-runtime` sidecar | TypeScript |
 
-ADR 0004 says "seed from `crates/host-core`". That seed would carry only the front door: the RACP server Haven pairs with is TypeScript. See open decision S1.
+ADR 0004 says "seed from `crates/host-core`". Two problems: that seed carries only the front door (the RACP server Haven pairs with is TypeScript), and host-core is 13.2 MB (macOS arm64, PI-Desktop.app; tokio, rustls + ring, bundled SQLite), 13× the cap. See S1.
 
 ## Clients and what each needs
 
@@ -174,6 +176,7 @@ What Mailr sends through Haven, and Slyyd must serve once Haven maps `assist/*` 
 
 | Measure | Target | Source |
 | --- | --- | --- |
+| `slyyd` binary | ≤ 1 MB per architecture, stripped release build; CI gate like Haven's `size-check` | decision 2026-12-05 |
 | First token | < 1.5 s p95 warm, < 2.5 s from suspended | A7 (proposed) |
 | Added latency in Slyyd | ≤ 10 ms over Pi-Host's own | proposed |
 | Concurrent clients | ≥ 16 per DART (pi-host limit today) | as built |
@@ -198,7 +201,7 @@ Highest priority before exposing a DART: K1 / K2 (Haven requires pins in the QR)
 
 | ID | Decision | Options / recommendation |
 | --- | --- | --- |
-| S1 | Where Slyyd's RACP server lives (blocks the B3 seed) | **Recommended:** seed slyyd with the Rust front door + host-core **and** the TypeScript RACP server (`packages/racp`, `agent-host`, `apps/pi-host`, needed `shared` parts) as built; port to Rust only if measurements demand. Alternative: port RACP server to Rust first (months, no client gain). Needs an amendment to ADR 0004 |
+| S1 | What the ≤ 1 MB `slyyd` binary is, and where the RACP server lives (blocks the B3 seed) | **Recommended:** `slyyd` is a new small Rust binary built the Haven way (no tokio, no rustls / ring, no bundled SQLite; own HTTP / WebSocket / JSON over the system's libssl and libsqlite3 in the DART image), reusing Haven's fuzzed `haven-core` codecs as a shared crate. v1 = front door + device auth + pairing + scopes + `completion/*` routing and metering; it relays sessions / turns to Pi-Host's TypeScript RACP server on loopback. host-core (13 MB) and Pi-Host move to slyyd as separate components of the DART image (ADR 0004), not into the binary. Rejected: seed host-core `--gateway` as the binary (13× over cap); port the whole RACP server to Rust first (months, no client gain). Amends ADR 0004 |
 | S2 | One frame limit (front door 2 MiB vs server 1 MiB) | Advertise and enforce 1 MiB everywhere |
 | S3 | Approval lifetime: 30 min (desktop) vs 15 min after `done` (ADR 0008) | 15 min for app proposals, 30 min for desktop sessions |
 | S4 | Tool name prefix: `<agent>__` (ADR 0008, schema) vs `<app>__` (Mailr proposal doc) | `<agent>__` (schema wins); fix the Mailr doc |
@@ -206,7 +209,7 @@ Highest priority before exposing a DART: K1 / K2 (Haven requires pins in the QR)
 
 ## Build order towards the first milestone
 
-1. S1 decided; seed `slyyd` (B3) with history; CI checks the RACP contract against the hub pin (as Haven, Mailr, desktop).
+1. S1 decided; set up `slyyd` (B3): the small binary with the size gate and fuzz targets from day one, Pi-Host + host-core imported with history; CI checks the RACP contract against the hub pin (as Haven, Mailr, desktop).
 2. K1 / K2 pins in the QR, D3 fix: Haven can pair against a real Slyyd.
 3. M1–M5 in Pi-Host + idempotency, stream cap, U1: Haven phase 3 end to end (Mailr one-shot calls).
 4. Spec 002 (A3, A4), profile `mailr` (A1, A2, A6), W1–W3: with Haven phase 4, one `assist/run` from Mailr with one `app_tools/call` round trip.

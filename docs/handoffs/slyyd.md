@@ -2,7 +2,7 @@
 
 As of 2026-11-29. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): created 2026-11-29, **public** (since 2026-11-29), empty. ADR 0004 accepted.
 
-Functional spec (draft 2026-12-05, from what Haven and Mailr send): [`../slyyd/spec.md`](../slyyd/spec.md). Finding: the RACP server, pairing and device registry are TypeScript (`packages/racp`, `agent-host`, `apps/pi-host`); host-core `--gateway` is only the TLS front door. Seeding from `crates/host-core` alone misses them (open decision U-C10).
+Functional spec (draft 2026-12-05, from what Haven and Mailr send): [`../slyyd/spec.md`](../slyyd/spec.md). Finding: the RACP server, pairing and device registry are TypeScript (`packages/racp`, `agent-host`, `apps/pi-host`); host-core `--gateway` is only the TLS front door. Seeding from `crates/host-core` alone misses them, and host-core (13.2 MB) is far over the 1 MB cap on the `slyyd` binary decided 2026-12-05 (open decision U-C10).
 
 ## State
 
@@ -21,7 +21,7 @@ Functional spec (draft 2026-12-05, from what Haven and Mailr send): [`../slyyd/s
 
 ## First steps (after U-A3 is merged)
 
-1. Seed `slyyd` from host-core with history (`git filter-repo` on `crates/host-core` + needed `packages/shared` parts), not a copy, so blame survives.
+1. Pending U-C10: new small `slyyd` binary (≤ 1 MB, built like Haven); import Pi-Host, its RACP server (`packages/racp`, `agent-host`, `apps/pi-host`) and host-core with history (`git filter-repo`), not a copy, so blame survives.
 2. Decide the split: desktop-local concerns (window state, keyboard, computer use, data relocation) stay in slyy-desktop; gateway, RACP server, sessions, audit, schedules, secrets, egress proxy go to Slyyd. Shared crates via git dependency, not a third copy.
 3. Pi-Host moves with Slyyd (ADR 0004): one DART image; the desktop consumes it as a dependency.
 4. CI: vendored RACP schema checked by hash against `compat/matrix.toml`.

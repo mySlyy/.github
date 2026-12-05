@@ -8,7 +8,7 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | ID | Decision | Options / note | Owner | Blocks |
 | --- | --- | --- | --- | --- |
 | P3 | Form of Haven on mobile (path decided: through Haven, ADR 0003) | HavenKit inside each app, one device token shared via app-group Keychain (iOS) or a signature-protected service (Android) | Product | slyy-mo migration onto HavenKit |
-| U-C10 | Where Slyyd's RACP server lives: ADR 0004 seeds from `crates/host-core`, but the RACP server, pairing and devices are TypeScript in pi-host | Recommended: seed both as built, port to Rust only if measured (`slyyd/spec.md` S1); amends ADR 0004 | Slyyd team | B3 seed |
+| U-C10 | Slyyd binary ≤ 1 MB (decided 2026-12-05) vs ADR 0004 seeding it from host-core (13.2 MB; and the RACP server, pairing, devices are TypeScript in pi-host) | Recommended: new small `slyyd` built like Haven (shared `haven-core` codecs, system libssl / libsqlite3), relaying sessions / turns to Pi-Host's TS RACP server; host-core + Pi-Host stay separate processes in the DART image (`slyyd/spec.md` S1); amends ADR 0004 | Slyyd team | B3 seed |
 | C3 | haven.v1 wire mismatch between Mailr and havend | Schema written 2026-11-29 (`contracts/haven/v1`); remaining: generate both sides (B1, B2) | Haven + Mailr | Mailr "Ask Haven" against real Haven |
 
 ## Other open
