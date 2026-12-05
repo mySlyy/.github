@@ -205,9 +205,9 @@ table.decide ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
       <ul id="superseded-list" style="margin:0;padding-left:20px;">
         <li>Haven's RACP link, pairing, SPKI pins and <code>chat/cancel</code> ship (PR #8); every "phase 3" pill below is stale. What is missing is <code>assist/*</code> dispatch.</li>
         <li>Mailr is 0.13.8 with a generated haven.v1.1 client pinned to a hub commit, not 0.12.4 with a hand-written one. It does still not call <code>grants/request</code>.</li>
-        <li>Slyyd is the DART's <em>perimeter</em> and stores nothing; the RACP server is <code>packages/racp</code> in Pi-Host (ADR 0011). Its binary budget is 1000 kB (ADR 0012).</li>
-        <li>Pi-Host is own code that runs <code>pi</code> as a patched sidecar; the fork parent is vastsa/PI-Desktop (ADR 0009).</li>
-        <li>v1 is macOS only: the Linux socket path and the planned Windows pipe (P18) are gone from the contract (ADR 0010).</li>
+        <li>Slyyd is the DART's <em>perimeter</em> and stores nothing; the RACP server is <code>packages/racp</code> in Pi-Host (ADR 0012). Its binary budget is 1000 kB (ADR 0013).</li>
+        <li>Pi-Host is own code that runs <code>pi</code> as a patched sidecar; the fork parent is vastsa/PI-Desktop (ADR 0010).</li>
+        <li>v1 is macOS only: the Linux socket path and the planned Windows pipe (P18) are gone from the contract (ADR 0011).</li>
       </ul>
       <p id="superseded-foot" style="margin:8px 0 0;">Current cross-repo review: <code>docs/CRIE/2026-12-05_chain1_readiness.md</code>.</p>
     </div>

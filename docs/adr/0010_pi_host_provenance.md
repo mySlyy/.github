@@ -1,4 +1,4 @@
-# 0009 Pi-Host is own code; `pi` is an embedded sidecar, PI-Desktop is the fork parent
+# 0010 Pi-Host is own code; `pi` is an embedded sidecar, PI-Desktop is the fork parent
 
 Status: accepted · Date: 2026-12-05 · Closes: - (corrects `components.md`, `glossary.md`; adds the licence column) · Source: direct inspection of the three repos, 2026-12-05
 
@@ -53,7 +53,7 @@ are ours.
   **after** the seed (ADR 0004), not before.
 - **slyyd inherits LGPL-3.0-or-later** by being seeded from slyy-desktop. Its `LICENSE` must say
   so, and anything it links has to be compatible. `crates/haven-core`, which Slyyd takes as a
-  dependency (ADR 0012), is `publish = false` with no licence file and needs one; in-house use is
+  dependency (ADR 0013), is `publish = false` with no licence file and needs one; in-house use is
   unaffected either way, but the file should exist before the dependency is declared.
 - `pi`'s MIT licence is unaffected: it is a dependency, not vendored source.
 - No code changes. This ADR only fixes what the docs assert.

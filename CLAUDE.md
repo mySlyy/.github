@@ -66,7 +66,7 @@ both. Say which in the spec, so reviewers know whether to expect a diff downstre
 ## Upstream clones are read-only
 
 `earendil-works/pi` (MIT) is a **drop-in**: Pi-Host runs it as a pinned, patched npm sidecar and
-nobody edits or vendors its source (ADR 0009). The same goes for `vastsa/PI-Desktop`, which
+nobody edits or vendors its source (ADR 0010). The same goes for `vastsa/PI-Desktop`, which
 slyy-desktop merges from. If you clone either for reference, make it unpushable first:
 
 ```sh

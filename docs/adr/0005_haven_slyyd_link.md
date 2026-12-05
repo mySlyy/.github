@@ -1,6 +1,6 @@
 # 0005 Haven reaches Slyyd with what gateway mode already built
 
-Status: accepted, narrowed by 0010 (macOS only: the Linux Secret Service and Windows DPAPI keystores in P2 are not pursued) · Date: 2026-11-29, accepted 2026-11-30 · Closes: P2, P5, P6, P7, P14
+Status: accepted, narrowed by 0011 (macOS only: the Linux Secret Service and Windows DPAPI keystores in P2 are not pursued) · Date: 2026-11-29, accepted 2026-11-30 · Closes: P2, P5, P6, P7, P14
 
 ## Context
 

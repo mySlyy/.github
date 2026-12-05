@@ -1,6 +1,6 @@
-# 0012 Slyyd ships under 1000 kB: no async runtime, OS TLS, shared `haven-core`
+# 0013 Slyyd ships under 1000 kB: no async runtime, OS TLS, shared `haven-core`
 
-Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: 0011 (Slyyd is the perimeter)
+Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: 0012 (Slyyd is the perimeter)
 
 ## Context
 
@@ -36,11 +36,11 @@ reasoning no longer holds.
    banned in `deny.toml`. Concurrency is threads, as in `havend`.
 4. **`crates/haven-core` is a shared dependency, by git, pinned.** Slyyd reuses its HTTP, WS,
    JSON and crypto code rather than hand-rolling a fourth copy. haven-core stays platform-free
-   (ADR 0010 §4) and gains what a server needs and a client did not: client-frame **unmasking**,
+   (ADR 0011 §4) and gains what a server needs and a client did not: client-frame **unmasking**,
    and the server half of the upgrade (accept-key = SHA-1 + base64, both already present in
    `crypto.rs`). Additions land in slyy-haven with fuzz coverage, like everything else there.
 5. **Server-side TLS is Slyyd's own code**, written against the OS on Linux, since the DART runs
-   Linux. ADR 0010 deletes Haven's `tls/linux.rs` rather than moving it, so this is written fresh.
+   Linux. ADR 0011 deletes Haven's `tls/linux.rs` rather than moving it, so this is written fresh.
    It must keep what ADR 0005 depends on: a stable SPKI so Haven's `spki` / `spki_next` pins
    match, and TLS 1.3 with 1.2 fallback.
 6. **The budget is enforced, not documented.** `scripts/size-check.sh` fails the build above
@@ -55,7 +55,7 @@ reasoning no longer holds.
 ## Consequences
 
 - Slyyd stops being "host-core in gateway mode". The glossary and `components.md` change with it.
-- **Only coherent together with ADR 0011.** A perimeter fits in 1000 kB; a stateful four-mode
+- **Only coherent together with ADR 0012.** A perimeter fits in 1000 kB; a stateful four-mode
   binary with SQLite does not. If Slyyd is ever given durable state, this budget must be revisited
   in the same PR.
 - `httparse` is the one dependency worth keeping (small, no_std-capable, already fuzzed upstream)
@@ -63,7 +63,7 @@ reasoning no longer holds.
   preference, and record which won.
 - The perimeter's tests survive the rewrite: `gateway/tests.rs` and `handshake.rs`'s own module
   tests are runtime-independent and are the acceptance criteria for the new I/O layer.
-- slyy-haven becomes a dependency of slyyd. It needs a licence file (ADR 0009) and a tag or pinned
+- slyy-haven becomes a dependency of slyyd. It needs a licence file (ADR 0010) and a tag or pinned
   commit, and a haven-core change now has two consumers - CI in slyy-haven must keep passing for
   both.
 - Risk, recorded: hand-rolled TLS *configuration* against OpenSSL is the highest-risk code in this

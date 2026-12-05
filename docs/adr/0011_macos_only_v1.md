@@ -1,4 +1,4 @@
-# 0010 v1 ships macOS only; Linux and Windows leave the contract and the code
+# 0011 v1 ships macOS only; Linux and Windows leave the contract and the code
 
 Status: accepted · Date: 2026-12-05 · Closes: P17, P18 (not pursued); narrows P22
 
@@ -31,7 +31,7 @@ Status: accepted · Date: 2026-12-05 · Closes: P17, P18 (not pursued); narrows 
    stay.
 4. **This ADR scopes to shipped artefacts, not to `crates/haven-core`.** haven-core has no OS
    code at all - every backend lives in `havend` - and Slyyd depends on it while running Linux
-   inside the DART (ADR 0012). haven-core therefore stays platform-free and portable, and no
+   inside the DART (ADR 0013). haven-core therefore stays platform-free and portable, and no
    macOS assumption may be added to it.
 5. **Linux stays a CI runner, not a target.** `haven-core` is portable, so the cheap gates stay on
    ubuntu: the hub contract verification (pure Python), `cargo fmt`, `cargo-deny`, the
@@ -54,7 +54,7 @@ Status: accepted · Date: 2026-12-05 · Closes: P17, P18 (not pursued); narrows 
   being a dual-platform problem.
 - Slyyd still needs **server-side TLS on Linux** inside the DART. It does not inherit
   `tls/linux.rs`: that file is deleted here and Slyyd writes its own server-side binding when its
-  size work starts (ADR 0012). This is a deliberate, accepted duplication of effort, chosen over
+  size work starts (ADR 0013). This is a deliberate, accepted duplication of effort, chosen over
   keeping Linux code alive in a macOS-only repo.
 - Reversing this costs a contract minor plus the deleted backends from git history. Nothing about
   the decision is one-way beyond that.

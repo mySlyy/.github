@@ -1,7 +1,7 @@
 # Brief: Slyy Haven (the device conduit)
 
 Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-haven](https://github.com/mySlyy/slyy-haven),
-Rust + AppKit, **macOS only** (ADR 0010). HEAD `cf2c85c` (merge of PR #8), version 0.1.0, untagged.
+Rust + AppKit, **macOS only** (ADR 0011). HEAD `cf2c85c` (merge of PR #8), version 0.1.0, untagged.
 The hub wins on anything cross-repo (ADR 0001).
 
 ## What it is
@@ -12,7 +12,7 @@ holds exactly one secret: its own `pdt1.` device token, in the Keychain.
 
 | Crate | Role | Platform |
 | --- | --- | --- |
-| `crates/haven-core` | JSON, JSON-RPC/NDJSON, HTTP/1.1, RFC 6455 WS, SHA-1/SHA-256/base64, grants, generated types. **Zero dependencies, platform-free.** Also Slyyd's shared dependency (ADR 0012) | any |
+| `crates/haven-core` | JSON, JSON-RPC/NDJSON, HTTP/1.1, RFC 6455 WS, SHA-1/SHA-256/base64, grants, generated types. **Zero dependencies, platform-free.** Also Slyyd's shared dependency (ADR 0013) | any |
 | `crates/havend` | The daemon, and the `haven` CLI via `argv[0]`. All OS code lives here | macOS |
 
 ## State: what works, what does not
@@ -45,7 +45,7 @@ waiters are notified. "Haven only" methods require Haven's own signed binary.
    `max_message_bytes`, drop calls for runs that ended.
 5. Emit `link/changed`.
 
-Also outstanding: delete the Linux backends and restructure CI (B7, ADR 0010). Note the trap -
+Also outstanding: delete the Linux backends and restructure CI (B7, ADR 0011). Note the trap -
 once `tls/linux.rs` and the libsecret backend are gone, `havend` no longer builds for Linux, so
 the ubuntu job's `cargo test --workspace`, `cargo build --release`, `size-check.sh` **and its
 `--workspace --all-targets` clippy** all stop working there. Scope the ubuntu clippy to
@@ -78,7 +78,7 @@ haven status | doctor | grants list | pair '<code>'
 `docs/spec.md`'s requirement table still marks L1-L3 and M1-M2 as "Phase 3" (future). They
 shipped. `README.md` is right; fix the spec table. `docs/CRIE/2026-11-29.md` is fully resolved
 (all items closed 2026-12-04), and its C1/C2 dual-platform identity problem disappears with
-ADR 0010.
+ADR 0011.
 
 ## Sources
 

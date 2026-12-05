@@ -11,7 +11,7 @@ source = "authored here (ADR 0006); $defs from mySlyy/slyy-desktop@d43bcfb packa
 [contracts.haven-v1]
 path = "contracts/haven/v1/haven.schema.json"
 sha256 = "62248b1501526fb5c5076b4dc69a4036a16b543af9a05233f70463901061ce8e"
-source = "authored here; socket table is macOS only since ADR 0010"
+source = "authored here; socket table is macOS only since ADR 0011"
 
 # role: server | client
 [components.slyy-desktop]
@@ -38,14 +38,14 @@ uses = [
 
 [components.slyyd]
 repo = "mySlyy/slyyd"
-version = "unreleased"   # repo empty, public; perimeter code in slyy-desktop crates/host-core/src/gateway (ADR 0004, 0011)
+version = "unreleased"   # repo empty, public; perimeter code in slyy-desktop crates/host-core/src/gateway (ADR 0004, 0012)
 uses = [
-  { contract = "racp-v1", role = "server", note = "the DART as a whole. Slyyd itself is the perimeter and implements no RACP operation; packages/racp in Pi-Host is the server (ADR 0011). Binary budget 1000 kB (ADR 0012)" },
+  { contract = "racp-v1", role = "server", note = "the DART as a whole. Slyyd itself is the perimeter and implements no RACP operation; packages/racp in Pi-Host is the server (ADR 0012). Binary budget 1000 kB (ADR 0013)" },
 ]
 
 [components.slyy-haven]
 repo = "mySlyy/slyy-haven"
-version = "0.1.0"      # untagged; macOS only since ADR 0010
+version = "0.1.0"      # untagged; macOS only since ADR 0011
 uses = [
   { contract = "haven-v1", role = "server" },
   { contract = "racp-v1", role = "client", vendored = "contracts/racp.v1.schema.json", note = "phase 3 shipped (PR #8, aca5367): WSS link, pairing, SPKI pins, reconnect. assist/* dispatch still missing (B4)" },

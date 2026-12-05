@@ -4,7 +4,7 @@ Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-desktop](https://github.com/myS
 Electron + React + Rust, version 0.23.0-beta.2, LGPL-3.0-or-later. The hub wins on anything
 cross-repo (ADR 0001).
 
-## Provenance - read this before touching anything (ADR 0009)
+## Provenance - read this before touching anything (ADR 0010)
 
 | Layer | What it is |
 | --- | --- |
@@ -26,8 +26,8 @@ happens **after** the seed, not here.
 | --- | --- | --- |
 | RACP server | `packages/racp/src/server.ts`, 51 ops in `operations.ts` | Mounted at `apps/pi-host/src/app.ts:261`. Already issues server→client requests as `srv_N` (`server.ts:105`) - the machinery `tool/execute` needs |
 | Relayed tools | `operations.ts:336` | `tools/advertise` is the stub `unavailable("tool relay")`. specs/002 replaces it. Note `rpc/remote_tools.rs` is **unrelated** - that is remote *workspaces* |
-| Perimeter | `crates/host-core/src/gateway/` | Becomes Slyyd (ADR 0011). ~1,100 lines |
-| host-core | `crates/host-core` | ~125,800 lines Rust; owns `pi.sqlite`, audit, limits, schedules, secrets. Release binary **12.8 MB** stripped with fat LTO - the reason Slyyd cannot be a flag on it (ADR 0012) |
+| Perimeter | `crates/host-core/src/gateway/` | Becomes Slyyd (ADR 0012). ~1,100 lines |
+| host-core | `crates/host-core` | ~125,800 lines Rust; owns `pi.sqlite`, audit, limits, schedules, secrets. Release binary **12.8 MB** stripped with fat LTO - the reason Slyyd cannot be a flag on it (ADR 0013) |
 | Agent host ports | `packages/agent-host/src/ports.ts` | `TurnStartRequest` carries no tool list; relayed tools have to reach the runtime some other way. Scout before designing |
 
 ## Open here
@@ -40,7 +40,7 @@ happens **after** the seed, not here.
 3. B1 leftovers: `racp.ts` TypeBox generated from the hub schema (ADR 0006), plus a desktop ADR
    superseding frozen decision 28 for RACP.
 4. Delete the merged branch `slyy-desktop-main` (C5 closed by PR #7).
-5. **P23, newly open:** ADR 0010 made Haven and Mailr macOS-only but deliberately did **not**
+5. **P23, newly open:** ADR 0011 made Haven and Mailr macOS-only but deliberately did **not**
    decide this app's platform matrix, which PI-Desktop builds for three. Decide before release.
 
 ## Design reading (from the PI-Desktop design page)

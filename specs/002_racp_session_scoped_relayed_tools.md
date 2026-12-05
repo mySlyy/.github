@@ -90,7 +90,7 @@ and by the schema's `spec` pointer.
    `ToolsAdvertiseParams`, `RelayedTool`, `ToolsAdvertiseResult`, `ToolExecuteParams`,
    `ToolExecuteResult`. Minor addition, stays v1.
 2. **B1:** regenerate types in all repos. New `$defs` means the generated output really changes
-   this time, unlike ADR 0010's `x-transport` edit.
+   this time, unlike ADR 0011's `x-transport` edit.
 3. **B3 Pi-Host:** replace the `unavailable("tool relay")` stub at
    `packages/racp/src/operations.ts:336` with the real handler, a per-session relayed-tool
    registry, and `tool/execute` dispatch over the existing `srv_N` server-request path in

@@ -1,7 +1,7 @@
 # Brief: Slyy Mailr (the first app on the chain)
 
 Agent brief. As of 2026-12-05. Repo [mySlyy/slyy-mailr](https://github.com/mySlyy/slyy-mailr),
-Swift, macOS + iOS; the assistant is **macOS only** (ADR 0010, and iOS has no Haven).
+Swift, macOS + iOS; the assistant is **macOS only** (ADR 0011, and iOS has no Haven).
 HEAD `6634bcd`, version 0.13.8. The hub wins on anything cross-repo (ADR 0001).
 
 ## Why it matters right now
@@ -38,9 +38,9 @@ dispatches `assist/*`, every run fails `-32601` and the UI says "Ask Haven is no
    contract already expects an app to call `grants/request` and wait for `grants/decided` on
    `pending`. Without it the first real run is refused. This is the B2 remainder.
 2. **B7:** re-vendor `contracts/haven.v1.schema.json`, bump `contracts/hub_ref` to the hub commit
-   that carries ADR 0010 and specs/002, regenerate. The haven.v1 edit is `x-transport` metadata
+   that carries ADR 0011 and specs/002, regenerate. The haven.v1 edit is `x-transport` metadata
    only, so expect **no diff** in `HavenV1.generated.swift` - the pin is what changes.
-3. Drop the Linux sentence from `README.md:15` (ADR 0010).
+3. Drop the Linux sentence from `README.md:15` (ADR 0011).
 4. Stale branches on origin: `feat/contact-messages`, `feat/b1-haven-v1-types` - merge or delete.
 
 ## Repo rules

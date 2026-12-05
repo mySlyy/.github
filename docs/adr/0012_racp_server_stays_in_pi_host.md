@@ -1,4 +1,4 @@
-# 0011 Slyyd is the perimeter; the RACP server stays in Pi-Host for v1
+# 0012 Slyyd is the perimeter; the RACP server stays in Pi-Host for v1
 
 Status: accepted · Date: 2026-12-05 · Closes: - (corrects `components.md`, `glossary.md`, `architecture/overview.md`)
 
@@ -35,7 +35,7 @@ when it drew the headless runtime boundary.
    approvals, the space graph, source credentials and the audit log. `overview.md`'s component
    table is corrected accordingly.
 4. **Steward, org and audit modes are not Slyyd's Rust binary.** "The same binary in four modes"
-   is incompatible with ADR 0012's 1000 kB budget - SQLite alone exceeds it. Those modes are
+   is incompatible with ADR 0013's 1000 kB budget - SQLite alone exceeds it. Those modes are
    deferred and unassigned; whoever implements them decides their home then. `overview.md` stops
    asserting one binary.
 5. The RACP server moves to Rust only if a measurement demands it - a throughput or memory
@@ -45,7 +45,7 @@ when it drew the headless runtime boundary.
 ## Consequences
 
 - Chain #1's protocol work (spec 002, the `mailr` profile) is **TypeScript in Pi-Host**, not Rust.
-- Slyyd's Rust scope shrinks to the perimeter, which is what makes ADR 0012's 1000 kB budget
+- Slyyd's Rust scope shrinks to the perimeter, which is what makes ADR 0013's 1000 kB budget
   reachable at all. The two decisions only stand together.
 - Seeding changes shape. ADR 0004's "seed from host-core with history" no longer means the whole
   12.8 MB crate: Slyyd takes the five `gateway/` files with their history, plus `apps/pi-host` and

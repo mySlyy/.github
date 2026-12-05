@@ -2,11 +2,11 @@
 
 Agent brief. As of 2026-12-05. Repo [mySlyy/slyyd](https://github.com/mySlyy/slyyd): public,
 created 2026-11-29, **still empty** (no commits). Licence will be LGPL-3.0-or-later once seeded
-(ADR 0009). The hub wins on anything cross-repo (ADR 0001).
+(ADR 0010). The hub wins on anything cross-repo (ADR 0001).
 
 ## What Slyyd is - and is not
 
-Slyyd is the DART's **perimeter** (ADR 0011). It terminates TLS, vets the RACP-WS upgrade,
+Slyyd is the DART's **perimeter** (ADR 0012). It terminates TLS, vets the RACP-WS upgrade,
 throttles credential failures, caps connections and frame size, and pumps frames to Pi-Host's
 loopback listener. It stores nothing: no tokens, no SQLite, no session state, and it implements
 **no RACP operation**.
@@ -30,7 +30,7 @@ In slyy-desktop, `crates/host-core/src/gateway/`, reachable as `pi-desktop-host-
 
 ## Two constraints that shape every decision here
 
-1. **≤ 1000 kB** (ADR 0012). Today's binary is 12.8 MB because `--gateway` is a flag on all of
+1. **≤ 1000 kB** (ADR 0013). Today's binary is 12.8 MB because `--gateway` is a flag on all of
    host-core. The fix is a new minimal crate, not a feature flag.
 2. **No async runtime, no Rust TLS stack.** `tokio`, `tokio-rustls`, `tokio-tungstenite`,
    `futures-util`, `rustls`, `ring`, `serde_json`, `rusqlite`, `reqwest`, `regex`, `mimalloc` are
@@ -40,7 +40,7 @@ In slyy-desktop, `crates/host-core/src/gateway/`, reachable as `pi-desktop-host-
 ## Build order (B3, part 1)
 
 1. **Measure first.** Extract the gateway as-is into its own crate and record the release size.
-   That number decides how much of the rewrite is actually needed, and it belongs in ADR 0012.
+   That number decides how much of the rewrite is actually needed, and it belongs in ADR 0013.
 2. Seed with history (`git filter-repo` on a fresh slyy-desktop clone), keeping the five
    `gateway/` files plus `apps/pi-host` and the packages Pi-Host needs (`racp`, `agent-host`,
    `agent-runtime`, `host-runtime`, `shared`). Not all of host-core. Blame must survive.
@@ -49,7 +49,7 @@ In slyy-desktop, `crates/host-core/src/gateway/`, reachable as `pi-desktop-host-
    `tests.rs` and `handshake.rs`'s own tests are the acceptance criteria.
 4. Server-side TLS against the OS (the DART runs Linux). Keep a **stable SPKI** or Haven's
    `spki`/`spki_next` pins stop matching (ADR 0005). Haven's `tls/linux.rs` is deleted by
-   ADR 0010, so this is written fresh - and it is the highest-risk code in the plan. Fuzz target
+   ADR 0011, so this is written fresh - and it is the highest-risk code in the plan. Fuzz target
    and an integration test against a real client before it carries traffic.
 5. slyy-desktop consumes Slyyd as a git dependency (pnpm for the TS packages, Cargo for the
    crate), never a third copy. If that re-wiring turns out large, land the seed and leave the
@@ -75,5 +75,5 @@ reaches the runtime through `RuntimePort.prompt` is not yet visible from the cod
 
 ADR 0003 (all clients through Haven) · 0004 (own repo, Pi-Host moves with it) · 0005 (endpoint,
 pairing, SPKI pins, controller + approver roles) · 0007 (no `terminal` scope by default; enforced
-by Pi-Host, which holds the device records - the perimeter cannot) · 0009 (licence, and leaving
-the PI-Desktop merge stream) · 0011 · 0012 · specs/002.
+by Pi-Host, which holds the device records - the perimeter cannot) · 0010 (licence, and leaving
+the PI-Desktop merge stream) · 0012 · 0013 · specs/002.

@@ -19,7 +19,7 @@ Schema: `haven.schema.json` (JSON Schema 2020-12; methods, notifications, errors
 | `agent/open`, `agent/send`, `agent/close`, `agent/frame`, `agent/closed` | Added 2026-11-29 (phase 4, B6): Desktop gateway build's opaque RACP pass-through (ADR 0003), `agent=true` grant; Haven adds its own device credential, refuses auth frames | havend, slyy-desktop |
 | `grants/request` params | Must name at least one class or `agent: true` (`anyOf`) | - |
 | `error.data` | `PROTOCOL_MISMATCH {required}`, `GRANT_DENIED {hint, retry_after?}`, `SLYYD_UNAVAILABLE {configured}` (what havend already sends, plus `retry_after`) | havend (`retry_after`) |
-| Platforms | macOS only (ADR 0010). The `linux` and `windows` socket entries were removed from `x-transport.socket` on 2026-12-05; P17 and P18 are closed as not pursued | havend (delete the Linux backends), Mailr (re-vendor + bump `hub_ref`) |
+| Platforms | macOS only (ADR 0011). The `linux` and `windows` socket entries were removed from `x-transport.socket` on 2026-12-05; P17 and P18 are closed as not pursued | havend (delete the Linux backends), Mailr (re-vendor + bump `hub_ref`) |
 
 ## Regex dialect
 
