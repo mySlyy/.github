@@ -136,6 +136,7 @@ Status: **Ref** = behaviour exists in slyy-desktop and is ported · **Gap** = ex
 | P3 | Strict JSONL on pi's stdout (split on LF only, never on U+2028 / U+2029), read continuously; stderr logged, never parsed | New |
 | P4 | Map RACP ↔ pi RPC: `turn/start` → `prompt`; `turn/interrupt` → `steer`; `turn/cancel` → `abort`; `session/compact` → `compact`; `session/fork` → `fork`; `session/rename` → `set_session_name`; pi events (`message_update`, `tool_execution_*`, `agent_end`, `agent_settled`, retries, compaction) → `session/event` items with cursors; a turn ends at `agent_settled`. RACP operations without a pi equivalent → `CAPABILITY_UNAVAILABLE` | New |
 | P5 | pi version pinned per image and listed in `compat/matrix.toml`; a contract test runs the RPC mapping against each new pi release before it ships | New |
+| P6 | `slyyd` ⇄ pi round trip **≤ 100 µs** (decided 2026-12-06): from writing one command line to pi's stdin to reading its response line, for `get_state` on a warm, idle pi, messages ≤ 4 KiB, on the DART target. Means: long-lived pi per active session (no spawn on the path), plain pipes, one write and one blocking read per message, no batching or flush delay. CI benchmark of 10,000 round trips gates p99.9 ≤ 100 µs and reports max; a single max cannot be guaranteed (V8 garbage collection, vCPU steal in the microVM). Streams of model output are bounded by size, not by this target | New |
 
 ### App assistants (A, ADR 0008, spec 002)
 
@@ -221,6 +222,7 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 | Memory idle / per connection | ≤ 8 MB / ≤ 256 KB (pi processes not counted) | proposed |
 | First token | < 1.5 s p95 warm, < 2.5 s from suspended | A7 (proposed) |
 | Added latency in `slyyd` | ≤ 10 ms over the provider's / pi's own | proposed |
+| `slyyd` ⇄ pi round trip | ≤ 100 µs (p99.9 gated, max reported; P6) | decision 2026-12-06 |
 | Concurrent clients | ≥ 16 per DART | ref |
 | Open completion streams | 4 per device | spec 001 |
 | Frame / prompt | 1 MiB / 256 KiB | ref |

@@ -217,7 +217,7 @@ details.record[open] > summary { margin-bottom: 14px; }
         <li>Done: Mailr 0.14.0 speaks haven.v1.1 from generated code and asks for its grant (spec 003); Haven ships the RACP link, pairing and SPKI pins, macOS only, without a tray (ADR 0009, 0011).</li>
         <li>Missing: Haven's <code>assist/*</code> dispatch (B4-assist), and all of <code>slyyd</code> (repo empty, B3).</li>
         <li>DART = <code>slyyd</code> (≤ 1000 kB, host-core inside) + upstream <code>pi</code>, unmodified (ADR 0012, 0013).</li>
-        <li>New 06.12: <code>slyyd</code> never calls models, only <code>pi</code> does; this newest statement has precedence over older hub documents (I-27). The <code>slyyd</code> ⇄ <code>pi</code> link gets measurable targets (I-28).</li>
+        <li>New 06.12: <code>slyyd</code> never calls models, only <code>pi</code> does; this newest statement has precedence over older hub documents (I-27). The <code>slyyd</code> ⇄ <code>pi</code> round trip must stay ≤ 100 µs (I-28).</li>
       </ul>
     </div>
   </header>
@@ -686,10 +686,10 @@ sequenceDiagram
         <div class="ibody"><p><span class="l">Found</span>ADR 0012 §2, <code>slyyd/spec.md</code> (M, S2), specs/001 step 3, glossary, overview, dart, components and the Slyyd brief give <code>slyyd</code> a model gateway that calls providers. Directive 06.12: <code>slyyd</code> never calls models; only <code>pi</code> does. It is the newest statement, so it has precedence; the older documents are stale until fixed.</p>
         <p><span class="l">Fix</span>ADR 0014 records it and fixes the older documents. Still open: A, <code>pi</code> holds the provider key and goes straight to the provider (medium MITM / theft risk: prompt injection plus a shell tool could leak the key; mitigated by no shell for app profiles, egress to provider hosts only, one key per DART, provider spend caps); or B, <code>pi</code> calls a loopback relay in <code>slyyd</code> that only adds the key and passes the stream through (low). One-shots move to a tool-less <code>pi</code> either way; metering follows the choice (P8).</p></div></li>
 
-      <li data-c="slyyd" data-state="open"><span class="inum">I-28</span>
-        <div class="ihead"><span class="comp">Slyyd</span><h3><code>slyyd</code> ⇄ <code>pi</code> link has no measurable targets</h3><span class="pill open">open</span></div>
-        <div class="ibody"><p><span class="l">Found</span>Required: smooth, reliable, robust, rapid, both directions. Nanosecond round trips are not reachable between two processes: one context switch costs about 1-5 µs; a JSONL round trip over stdio including Node's parse is about 20-100 µs. A model's first token takes 300 ms or more.</p>
-        <p><span class="l">Fix</span>In <code>slyyd/spec.md</code> P: p99 &lt; 1 ms per RPC round trip, measured in CI; strict LF framing, continuous reads, backpressure; restart on crash and resume from <code>pi</code>'s session file; heartbeat; contract test per <code>pi</code> release.</p></div></li>
+      <li data-c="slyyd" data-state="dec"><span class="inum">I-28</span>
+        <div class="ihead"><span class="comp">Slyyd</span><h3><code>slyyd</code> ⇄ <code>pi</code> round trip ≤ 100 µs</h3><span class="pill dec">decided 06.12, code pending</span></div>
+        <div class="ibody"><p><span class="l">Found</span>Required: smooth, reliable, robust, rapid, both directions; first stated in nanoseconds, lowered to max 100 µs on 06.12. One context switch costs about 1-5 µs; a JSONL round trip over stdio including Node's parse is about 20-100 µs, so 100 µs is reachable for small messages on a warm <code>pi</code>. A model's first token takes 300 ms or more.</p>
+        <p><span class="l">Fix</span><code>slyyd/spec.md</code> P6: <code>get_state</code> round trip, messages ≤ 4 KiB, warm idle <code>pi</code>; CI gates p99.9 ≤ 100 µs over 10,000 round trips and reports max (garbage collection and vCPU steal make a hard max unprovable). Long-lived <code>pi</code> per session, plain pipes, no batching; restart on crash and resume from the session file; contract test per <code>pi</code> release.</p></div></li>
     </ol>
   </section>
 
@@ -704,7 +704,7 @@ sequenceDiagram
           <tr><td class="id">L-2</td><td class="k">Haven → Slyyd</td><td>RACP v1 over WSS 443, <code>/v1/racp/ws</code></td><td><code>contracts/racp/v1</code>, authored in hub (ADR 0006)</td><td><span class="pill done">built in Haven; slyyd missing</span></td><td class="risk-med">Low on the wire: TLS ends inside the DART, SPKI pin from the QR. Medium if a pairing code is seen within its 5-10 min, or a <code>pdt1.</code> token is stolen; DPoP in v1.x binds it to the device. A stolen non-owner token cannot open a terminal (ADR 0007).</td></tr>
           <tr><td class="id">L-3</td><td class="k">Phone → Slyyd</td><td>RACP v1 through HavenKit</td><td>same as L-2</td><td><span class="pill open">direct today (I-17)</span></td><td class="risk-med">Medium. Token held by app code today; target: app-group Keychain via HavenKit.</td></tr>
           <tr><td class="id">L-4</td><td class="k">Edge router</td><td>TLS passthrough by SNI</td><td>-</td><td><span class="pill done">decided</span></td><td>None added. Holds no keys; sees only the DART hostname.</td></tr>
-          <tr><td class="id">L-5</td><td class="k">slyyd ⇄ pi</td><td><code>pi --mode rpc</code> (JSONL over stdio, both directions); loopback MCP with per-session tokens</td><td>pi RPC (upstream), slyyd spec P</td><td><span class="pill done">decided</span></td><td>None on the network. <code>pi</code> runs as its own OS user and cannot read <code>slyyd</code>'s data (ADR 0012). Targets: I-28.</td></tr>
+          <tr><td class="id">L-5</td><td class="k">slyyd ⇄ pi</td><td><code>pi --mode rpc</code> (JSONL over stdio, both directions); loopback MCP with per-session tokens</td><td>pi RPC (upstream), slyyd spec P</td><td><span class="pill done">decided</span></td><td>None on the network. <code>pi</code> runs as its own OS user and cannot read <code>slyyd</code>'s data (ADR 0012). Round trip ≤ 100 µs (I-28, spec P6).</td></tr>
           <tr><td class="id">L-6</td><td class="k">Slyyd → steward / org</td><td>mTLS</td><td>-</td><td><span class="pill done">decided</span></td><td>Low. Both sides hold orchestrator-issued certificates.</td></tr>
           <tr><td class="id">L-7</td><td class="k">pi → models</td><td>HTTPS</td><td>-</td><td><span class="pill open">I-27, ADR 0014</span></td><td class="risk-med">Low on the wire (WebPKI). Key handling: option A puts the key where <code>pi</code> can read it (medium), option B keeps it in <code>slyyd</code> (low). The provider reads prompts: EU hosting is a contract question.</td></tr>
           <tr><td class="id">L-8</td><td class="k">Slyyd → sources</td><td>Egress proxy adds the user's credential; SQL / SMB via broker</td><td>-</td><td><span class="pill done">decided</span></td><td class="risk-med">Medium. As strong as each source's TLS; allowlisted hosts only.</td></tr>
@@ -747,7 +747,7 @@ sequenceDiagram
           <li><b>U-C9</b> Terminals owner only. <span class="pill done">done</span> ADR 0007.</li>
           <li><b>U-A7</b> One desktop branch. <span class="pill done">done</span></li>
           <li><b>A2</b> Chain #1 decisions. <span class="pill done">done</span> ADR 0009-0013, specs/002, specs/003.</li>
-          <li><b>ADR 0014</b> Only <code>pi</code> calls models (I-27), link targets (I-28). <span class="pill open">open</span></li>
+          <li><b>ADR 0014</b> Only <code>pi</code> calls models (I-27), 100 µs link (I-28). <span class="pill open">open</span></li>
         </ol>
       </div>
       <div>
