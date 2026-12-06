@@ -210,14 +210,14 @@ details.record[open] > summary { margin-bottom: 14px; }
     <p class="eyebrow" id="eyebrow">mySlyy · functional + technical spec · central reference · as of 06.12.2026</p>
     <h1 id="title">Slyy System Map</h1>
     <p class="lede" id="lede">How Mailr, Desktop, Shot, Office and mobile reach their user's DART: every app talks only to Haven, Haven talks only to <code>slyyd</code>, <code>slyyd</code> drives upstream <code>pi</code>, and only <code>pi</code> calls the models. This page is the single analysis and reference: what the system must do, how it is built, which contracts it speaks, and every known place where the repos disagree with Haven's architecture.</p>
-    <p class="note" id="sources-note">Sources: hub <code>mySlyy/.github</code> <code>main@8c74030</code> (ADR 0001-0013, specs 001-003, CRIE 2026-12-05), slyy-haven <code>main@387e4cc</code>, slyy-mailr <code>main@cd2847c</code> (0.14.0), slyy-desktop <code>main@d43bcfb</code>, slyyd (empty), upstream <code>earendil-works/pi</code> 1.8.0. Git is canonical (ADR 0001): this page is the source file <a href="https://github.com/mySlyy/.github/blob/main/docs/architecture/slyy_system_map.html"><code>docs/architecture/slyy_system_map.html</code></a>; every hub document is linked in <a href="#hub-docs">section 10</a>.</p>
+    <p class="note" id="sources-note">Sources: hub <code>mySlyy/.github</code> <code>main@8c74030</code> (ADR 0001-0013, specs 001-003, CRIE 2026-12-05), slyy-haven <code>main@387e4cc</code>, slyy-mailr <code>main@cd2847c</code> (0.14.0), slyy-desktop <code>main@d43bcfb</code>, slyyd (empty), upstream <code>earendil-works/pi</code> 1.8.0. Git is canonical (ADR 0001): this page is the source file <a href="https://github.com/mySlyy/.github/blob/main/docs/architecture/slyy_system_map.html"><code>docs/architecture/slyy_system_map.html</code></a>; every hub document is linked in <a href="#hub-docs">section 10</a>. When hub documents disagree, the newest has precedence.</p>
     <div id="status-box">
       <p class="h" id="status-head">State on 06.12.2026: chain #1 is Mailr → Haven → <code>slyyd</code> → <code>pi</code></p>
       <ul id="status-list">
         <li>Done: Mailr 0.14.0 speaks haven.v1.1 from generated code and asks for its grant (spec 003); Haven ships the RACP link, pairing and SPKI pins, macOS only, without a tray (ADR 0009, 0011).</li>
         <li>Missing: Haven's <code>assist/*</code> dispatch (B4-assist), and all of <code>slyyd</code> (repo empty, B3).</li>
         <li>DART = <code>slyyd</code> (≤ 1000 kB, host-core inside) + upstream <code>pi</code>, unmodified (ADR 0012, 0013).</li>
-        <li>New 06.12: <code>slyyd</code> never calls models, only <code>pi</code> does; the hub still says otherwise until ADR 0014 (I-27). The <code>slyyd</code> ⇄ <code>pi</code> link gets measurable targets (I-28).</li>
+        <li>New 06.12: <code>slyyd</code> never calls models, only <code>pi</code> does; this newest statement has precedence over older hub documents (I-27). The <code>slyyd</code> ⇄ <code>pi</code> link gets measurable targets (I-28).</li>
       </ul>
     </div>
   </header>
@@ -681,10 +681,10 @@ sequenceDiagram
         <div class="ibody"><p><span class="l">Found</span>RACP gives <code>terminal/*</code> the role <code>controller</code>; Haven and phones pair as controller + approver (ADR 0005), so a role check alone lets every paired device open a shell in the DART (U-C9).</p>
         <p><span class="l">Fix</span>ADR 0007 (hub PR #6, merged): owner only; other devices need the <code>terminal</code> scope, granted per device by the owner, logged; else <code>FORBIDDEN</code>. Same rule as slyy-desktop security gate 20. Build in B3.</p></div></li>
 
-      <li data-c="slyyd" data-state="open"><span class="inum">I-27</span>
-        <div class="ihead"><span class="comp">Slyyd</span><h3>Hub says <code>slyyd</code> calls the models; only <code>pi</code> may</h3><span class="pill open">open, ADR 0014</span></div>
-        <div class="ibody"><p><span class="l">Found</span>ADR 0012 §2, <code>slyyd/spec.md</code> (M, S2), specs/001 step 3, glossary, overview, dart, components and the Slyyd brief give <code>slyyd</code> a model gateway that calls providers. Directive 06.12: <code>slyyd</code> never calls models; only <code>pi</code> does.</p>
-        <p><span class="l">Fix</span>ADR 0014 amending ADR 0012. Open choice: A, <code>pi</code> holds the provider key and goes straight to the provider (medium MITM / theft risk: prompt injection plus a shell tool could leak the key; mitigated by no shell for app profiles, egress to provider hosts only, one key per DART, provider spend caps); or B, <code>pi</code> calls a loopback relay in <code>slyyd</code> that only adds the key and passes the stream through (low). One-shots move to a tool-less <code>pi</code> either way; metering follows the choice (P8).</p></div></li>
+      <li data-c="slyyd" data-state="dec"><span class="inum">I-27</span>
+        <div class="ihead"><span class="comp">Slyyd</span><h3>Hub says <code>slyyd</code> calls the models; only <code>pi</code> may</h3><span class="pill dec">decided 06.12, key handling open</span></div>
+        <div class="ibody"><p><span class="l">Found</span>ADR 0012 §2, <code>slyyd/spec.md</code> (M, S2), specs/001 step 3, glossary, overview, dart, components and the Slyyd brief give <code>slyyd</code> a model gateway that calls providers. Directive 06.12: <code>slyyd</code> never calls models; only <code>pi</code> does. It is the newest statement, so it has precedence; the older documents are stale until fixed.</p>
+        <p><span class="l">Fix</span>ADR 0014 records it and fixes the older documents. Still open: A, <code>pi</code> holds the provider key and goes straight to the provider (medium MITM / theft risk: prompt injection plus a shell tool could leak the key; mitigated by no shell for app profiles, egress to provider hosts only, one key per DART, provider spend caps); or B, <code>pi</code> calls a loopback relay in <code>slyyd</code> that only adds the key and passes the stream through (low). One-shots move to a tool-less <code>pi</code> either way; metering follows the choice (P8).</p></div></li>
 
       <li data-c="slyyd" data-state="open"><span class="inum">I-28</span>
         <div class="ihead"><span class="comp">Slyyd</span><h3><code>slyyd</code> ⇄ <code>pi</code> link has no measurable targets</h3><span class="pill open">open</span></div>
@@ -720,7 +720,7 @@ sequenceDiagram
     <div class="sec-head"><span class="sec-num">8</span><h2>Open decisions</h2>
       <p class="lede">Blocking ones first. Full register: hub <a href="https://github.com/mySlyy/.github/blob/main/docs/decisions_open.md"><code>docs/decisions_open.md</code></a>.</p></div>
     <ol class="spec">
-      <li><b>I-27 / ADR 0014</b> Only <code>pi</code> calls the models: key in <code>pi</code> (A) or loopback relay in <code>slyyd</code> (B). Blocks the model part of B3, specs/001 in the DART, P8.</li>
+      <li><b>I-27 / ADR 0014</b> Decided 06.12: only <code>pi</code> calls the models. Open: key in <code>pi</code> (A) or loopback relay in <code>slyyd</code> (B). Blocks the model part of B3, specs/001 in the DART, P8.</li>
       <li><b>P3</b> HavenKit shape on mobile (shared device token in app-group Keychain). Blocks slyy-mo migration and closes I-17.</li>
       <li><b>P13</b> macOS TLS in Haven: SecureTransport → Network.framework before release.</li>
       <li><b>P8, P9</b> Metering per app; budgets per app or none. P8 depends on I-27.</li>
