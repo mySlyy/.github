@@ -1,6 +1,6 @@
 # DART: Disposable Agent Runtime
 
-One microVM per user. The VM is disposable, the user's data is not. As of 2026-12-05: the DART runs exactly two processes, `slyyd` and upstream `pi` (ADR 0012); details in `../slyyd/spec.md`.
+One microVM per user. The VM is disposable, the user's data is not. As of 2026-12-05: the DART runs exactly two processes, `slyyd` and upstream `pi` (ADR [0012](../adr/0012_dart_is_slyyd_and_upstream_pi.md)); details in `../slyyd/spec.md`.
 
 ## Anatomy
 
@@ -24,7 +24,7 @@ One microVM per user. The VM is disposable, the user's data is not. As of 2026-1
 - Order: AUD and org VMs, steward VMs, internal users, 5 %, 25 %, everyone. Error rate or failed health checks halt the ring.
 - Suspended VMs pick up the new image on next wake.
 - Org, steward and AUD VMs support user VMs one version back. Clients negotiate capabilities with their gateway over RACP.
-- Haven must tolerate the same skew (P20). Contract versions per release: `compat/matrix.toml`.
+- Haven must tolerate the same skew (P20). Contract versions per release: [`compat/matrix.toml`](../../compat/matrix.toml).
 
 ## Patching
 
@@ -71,5 +71,5 @@ Proposed, open as A8. Sources never call the agent; they write a row.
 ## Haven's view of the DART
 
 - Haven reaches only the edge router on 443; RACP v1 over WSS.
-- Endpoint: `wss://<dart-host>/v1/racp/ws` from the pairing QR (ADR 0005); `haven config slyyd host:port` stays a dev override.
+- Endpoint: `wss://<dart-host>/v1/racp/ws` from the pairing QR (ADR [0005](../adr/0005_haven_slyyd_link.md)); `haven config slyyd host:port` stays a dev override.
 - Haven pre-wakes the DART when an app gains focus (Haven phase 3).

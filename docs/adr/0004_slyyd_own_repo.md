@@ -1,6 +1,6 @@
 # 0004 Slyyd lives in mySlyy/slyyd, extracted from host-core
 
-Status: accepted, amended by 0012 (DART = `slyyd` + upstream `pi`; Pi-Host does not move, its RACP server is ported to Rust: the "Pi-Host moves with Slyyd" consequence below no longer holds) and 0013 (≤ 1000 kB: host-core seeded with history, then slimmed) · Date: 2026-11-29 · Closes: U-C1, U-C3, U-C8, C5
+Status: accepted, amended by [0012](0012_dart_is_slyyd_and_upstream_pi.md) (DART = `slyyd` + upstream `pi`; Pi-Host does not move, its RACP server is ported to Rust: the "Pi-Host moves with Slyyd" consequence below no longer holds) and [0013](0013_slyyd_size_budget.md) (≤ 1000 kB: host-core seeded with history, then slimmed) · Date: 2026-11-29 · Closes: [U-C1](../decisions_open.md), [U-C3](../decisions_open.md), [U-C8](../decisions_open.md), [C5](../decisions_open.md)
 
 ## Context
 
@@ -21,5 +21,5 @@ Status: accepted, amended by 0012 (DART = `slyyd` + upstream `pi`; Pi-Host does 
 
 ## Consequences
 
-- RACP's producer moves to the hub (U-A6, amends ADR 0002).
-- `compat/matrix.toml` gets a `slyyd` row; slyy-desktop's gateway row goes away after the move.
+- RACP's producer moves to the hub (U-A6, amends ADR [0002](0002_shared_contracts.md)).
+- [`compat/matrix.toml`](../../compat/matrix.toml) gets a `slyyd` row; slyy-desktop's gateway row goes away after the move.

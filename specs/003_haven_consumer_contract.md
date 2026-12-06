@@ -1,6 +1,6 @@
 # 003 Haven consumer contract (apps → Haven)
 
-Status: draft · Date: 2026-12-05 · Owner: slyy-haven · Schema: `contracts/haven/v1/haven.schema.json` (wire truth; this spec adds behaviour) · First consumer: Mailr (client code in `slyy-mailr`) · Related: ADR 0003, 0008; spec 002
+Status: draft · Date: 2026-12-05 · Owner: slyy-haven · Schema: [`contracts/haven/v1/haven.schema.json`](../contracts/haven/v1/haven.schema.json) (wire truth; this spec adds behaviour) · First consumer: Mailr (client code in `slyy-mailr`) · Related: ADR [0003](../docs/adr/0003_all_clients_through_haven.md), [0008](../docs/adr/0008_app_assist_on_pi_host.md); [spec 002](002_racp_session_scoped_relayed_tools.md)
 
 ## Scope
 
@@ -42,8 +42,8 @@ What a consumer (Mailr, Shot, Desktop) must do for Haven to talk to it, and what
 | Method | Since | Use |
 | --- | --- | --- |
 | `models/list` | v1 | classes and whether granted; `slyyd_configured` |
-| `chat/stream {class?, messages, max_tokens?}` → `{stream_id}`; `chat/delta` until `finish`; `chat/cancel {stream_id}` | v1 (served) | one-shot calls (spec 001); `class` default `smart`; `vision` / `embed` → `PROVIDER_ERROR` for now |
-| `assist/run`, `assist/cancel`, `assist/confirm`; `assist/event`; Haven → app `app_tools/call` | v1.1 (Haven phase 4) | app assistant (ADR 0008, spec 002); until served: `-32601` → show "not available yet" |
+| `chat/stream {class?, messages, max_tokens?}` → `{stream_id}`; `chat/delta` until `finish`; `chat/cancel {stream_id}` | v1 (served) | one-shot calls ([spec 001](001_racp_one_shot_completion.md)); `class` default `smart`; `vision` / `embed` → `PROVIDER_ERROR` for now |
+| `assist/run`, `assist/cancel`, `assist/confirm`; `assist/event`; Haven → app `app_tools/call` | v1.1 (Haven phase 4) | app assistant (ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md), [spec 002](002_racp_session_scoped_relayed_tools.md)); until served: `-32601` → show "not available yet" |
 | `link/status`; `link/changed` | v1 | show "Slyy not connected" when `state` ≠ `connected` |
 
 Haven-only methods (`grants/decide`, `grants/revoke`, `config/*`, `link/pair`, `link/unpair`) → `FORBIDDEN` for consumers.
@@ -92,6 +92,6 @@ Haven-only methods (`grants/decide`, `grants/revoke`, `config/*`, `link/pair`, `
 
 | Step | Repo | Work |
 | --- | --- | --- |
-| 1 | hub | this spec; `specs/README.md` component table: Haven client per consumer repo |
+| 1 | hub | this spec; [`specs/README.md`](README.md) component table: Haven client per consumer repo |
 | 2 | slyy-mailr | client per this spec (≤ 50 KB compiled, no Codable for wire types): add G1–G4, `chat/stream`, S8, T2 timeouts; conformance CI |
 | 3 | slyy-haven | publish a debug `havend` artifact for consumer CI; keep `havend` tests aligned. Done 2026-12-05 (slyy-haven #10): artifact `havend-debug-macos-arm64` from every CI run (use latest green `main`), smoke `scripts/smoke_debug_havend.py`, how-to in slyy-haven README |

@@ -8,7 +8,7 @@ Built from what the clients actually send, not from intent:
 - Mailr `main@6634bcd` (haven.v1.1 client: `Packages/SlyyMailKit/Sources/SlyyMailKit/Haven/`, `App/Sources/Views/AskHavenView.swift`).
 - Upstream pi `earendil-works/pi@800bd82` (`@earendil-works/pi-coding-agent` 1.8.0): RPC mode, MCP client, custom providers (`packages/coding-agent/docs/rpc.md`, `mcp.md`, `models-configuration.md`, `security.md`).
 - slyy-desktop `main@d43bcfbb0` as reference only: host-core (incl. `--gateway`), and the TypeScript RACP server in `packages/racp`, `packages/agent-host`, `apps/pi-host`.
-- Hub: ADR 0003–0008, spec 001, `contracts/racp/v1`, `architecture/*`.
+- Hub: ADR [0003](../adr/0003_all_clients_through_haven.md)–0008, [spec 001](../../specs/001_racp_one_shot_completion.md), `contracts/racp/v1`, `architecture/*`.
 
 IDs in this file (E, D, C, M, P, A, W, T, U, Q, K, R) are local; cite them as `slyyd M2`.
 
@@ -25,17 +25,17 @@ Consequence: everything Slyy adds on the server (devices, RACP, policy, approval
 
 Goals
 
-- One public endpoint per DART: RACP v1 over WSS 443, `/v1/racp/ws` (ADR 0005, P5).
+- One public endpoint per DART: RACP v1 over WSS 443, `/v1/racp/ws` (ADR [0005](../adr/0005_haven_slyyd_link.md), P5).
 - Devices pair once by code and are revocable one by one; identity comes from the device token, never from request fields.
-- Model calls by class (`fast`, `smart`) with idempotency and metering per app (spec 001).
-- Agent runs on pi for apps and desktop, with app tools relayed through Haven and writes only after user confirmation (ADR 0008).
+- Model calls by class (`fast`, `smart`) with idempotency and metering per app ([spec 001](../../specs/001_racp_one_shot_completion.md)).
+- Agent runs on pi for apps and desktop, with app tools relayed through Haven and writes only after user confirmation (ADR [0008](../adr/0008_app_assist_on_pi_host.md)).
 - Secrets stay in `slyyd`: provider keys, source credentials, MCP auth. pi never sees them.
 
 Non-goals
 
 - Local app identity, per-app consent: Haven. Mail credentials: Mailr.
 - Agent loop, context handling, compaction, session files: pi.
-- Steward, org and audit modes: deferred, not assumed to be this binary (ADR 0012, 0013).
+- Steward, org and audit modes: deferred, not assumed to be this binary (ADR [0012](../adr/0012_dart_is_slyyd_and_upstream_pi.md), [0013](../adr/0013_slyyd_size_budget.md)).
 - Orchestration, wake, image upgrade: orchestrator (A4); `slyyd` is restart-safe (R1).
 
 ## Architecture
@@ -66,18 +66,18 @@ Boundaries inside the DART:
 
 | Today | Size / language | Becomes |
 | --- | --- | --- |
-| host-core (`crates/host-core`): SQLite, secrets (AES-256-GCM), permissions, audit, usage, plans, `--gateway` front door (TLS, upgrade checks, throttle, relay) | 13.2 MB (macOS arm64; tokio, rustls + ring, bundled SQLite, serde_json) | `slyyd`, seeded with history (ADR 0004), slimmed to the cap: desktop-only modules out, heavy crates replaced (S1) |
+| host-core (`crates/host-core`): SQLite, secrets (AES-256-GCM), permissions, audit, usage, plans, `--gateway` front door (TLS, upgrade checks, throttle, relay) | 13.2 MB (macOS arm64; tokio, rustls + ring, bundled SQLite, serde_json) | `slyyd`, seeded with history (ADR [0004](../adr/0004_slyyd_own_repo.md)), slimmed to the cap: desktop-only modules out, heavy crates replaced (S1) |
 | RACP server, pairing (`ppt1.` → `pdt1.`, hashed, single use), roles, device registry, `device/revoke` → 4401, sessions, events, approvals (`packages/racp`, `agent-host`, `apps/pi-host`) | TypeScript | Ported to Rust in `slyyd`; the TS code is the behavioural reference and its tests the conformance list |
 | Agent sidecar (`packages/agent-runtime`), pi patches | TypeScript | Dropped on the DART: upstream pi instead |
 
-Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary, ADR 0012).
+Naming: slyy-desktop's `apps/pi-host` is Slyy code around pi. On the DART, "Pi-Host" means upstream pi only (glossary, ADR [0012](../adr/0012_dart_is_slyyd_and_upstream_pi.md)).
 
 ## Clients and what each needs
 
 | Client | Path | Needs from Slyyd | When |
 | --- | --- | --- | --- |
 | Haven phase 3 (built) | `chat/stream` → `completion/stream` | E, D1–D4, C1–C5, M1–M5 | B3, first |
-| Haven phase 4 + Mailr "Ask Haven" | `assist/*` → sessions / turns + relayed tools | P1–P4, A1–A8, W1–W3 | B3 with spec 002 |
+| Haven phase 4 + Mailr "Ask Haven" | `assist/*` → sessions / turns + relayed tools | P1–P4, A1–A8, W1–W3 | B3 with [spec 002](../../specs/002_racp_session_scoped_relayed_tools.md) |
 | Shot | `chat/stream` class `vision` | M5 (image parts) | Later |
 | Slyy Desktop (gateway build) | Opaque RACP through Haven | RACP v1 sessions / turns / events / approvals; remote-host profile where pi has an equivalent | After Mailr |
 | Mobile (HavenKit) | Same as Haven | E, D, C | P3 |
@@ -104,7 +104,7 @@ Status: **Ref** = behaviour exists in slyy-desktop and is ported · **Gap** = ex
 | D2 | `connection/pair {context, deviceLabel}` on a `ppt1.` connection → `{deviceId, deviceToken: "pdt1.…", roles}`; Haven requires `controller` (or `owner`); Haven / phones get `controller` + `approver` | Ref |
 | D3 | `device/list`, `device/revoke` (owner); revoke and `session/revoke` close the device's live connections with 4401 | Gap (`session/revoke` keeps them) |
 | D4 | Tokens stored as hashes; ≥ 256 bit; constant-time compare; accept only tokens this `slyyd` issued (security threat 2) | Ref |
-| D5 | Per-device `terminal` scope: owner-only grant / revoke, never by pairing or role change; `terminal/*` → `FORBIDDEN` without it; `capabilities.terminal = false`; grant, revoke, open audited (ADR 0007) | New |
+| D5 | Per-device `terminal` scope: owner-only grant / revoke, never by pairing or role change; `terminal/*` → `FORBIDDEN` without it; `capabilities.terminal = false`; grant, revoke, open audited (ADR [0007](../adr/0007_terminal_owner_opt_in.md)) | New |
 
 ### Connection (C)
 
@@ -117,7 +117,7 @@ Status: **Ref** = behaviour exists in slyy-desktop and is ported · **Gap** = ex
 | C5 | No server requests to Haven until Haven phase 4 (it answers each with `METHOD_NOT_FOUND`); approvals reach devices as `approval.requested` events | Ref |
 | C6 | Version skew: one RACP minor behind / ahead during rings (P20) | New |
 
-### Model gateway and completion (M, spec 001)
+### Model gateway and completion (M, [spec 001](../../specs/001_racp_one_shot_completion.md))
 
 | ID | Requirement | Status |
 | --- | --- | --- |
@@ -135,16 +135,16 @@ Status: **Ref** = behaviour exists in slyy-desktop and is ported · **Gap** = ex
 | P2 | Pool cap on concurrent pi processes (memory); idle processes stopped; sessions resumed from pi's session file on the next turn | New |
 | P3 | Strict JSONL on pi's stdout (split on LF only, never on U+2028 / U+2029), read continuously; stderr logged, never parsed | New |
 | P4 | Map RACP ↔ pi RPC: `turn/start` → `prompt`; `turn/interrupt` → `steer`; `turn/cancel` → `abort`; `session/compact` → `compact`; `session/fork` → `fork`; `session/rename` → `set_session_name`; pi events (`message_update`, `tool_execution_*`, `agent_end`, `agent_settled`, retries, compaction) → `session/event` items with cursors; a turn ends at `agent_settled`. RACP operations without a pi equivalent → `CAPABILITY_UNAVAILABLE` | New |
-| P5 | pi version pinned per image and listed in `compat/matrix.toml`; a contract test runs the RPC mapping against each new pi release before it ships | New |
+| P5 | pi version pinned per image and listed in [`compat/matrix.toml`](../../compat/matrix.toml); a contract test runs the RPC mapping against each new pi release before it ships | New |
 
-### App assistants (A, ADR 0008, spec 002)
+### App assistants (A, ADR [0008](../adr/0008_app_assist_on_pi_host.md), [spec 002](../../specs/002_racp_session_scoped_relayed_tools.md))
 
 | ID | Requirement | Status |
 | --- | --- | --- |
 | A1 | Agent profiles are `slyyd` config, not pi code: name, system prompt file, model class, `--tools` allowlist, MCP tools; `slyyd` decides which profiles an app key may run (else Haven maps to `GRANT_DENIED`) | New |
 | A2 | Profile `mailr`: mail assistant over Mailr's context (`kind: composing\|reading\|mailbox`, `text` ≤ ~72k chars, `time_zone`, `now`); answers in the mail's language; cites `[n]` from `mailr__search_mail`; Markdown; no built-in pi tools | New |
-| A3 | Relayed app tools (RACP `tools/advertise`, controller profile, spec 002): the run's tools (`mailr__search_mail {query}`, `mailr__read_mail {ref}`) exist for that session only, through `slyyd`'s MCP server (pi sees `mcp__mailr__search_mail`; `slyyd` maps names both ways), namespaced per app key, never shadowing data-source tools, gone when the run ends | New (spec 002) |
-| A4 | An MCP call to a relayed tool becomes RACP `tool/execute` (§9.4) to the device; Haven answers within 30 s with `{result: [{type: "text", text}], isError?}` (spec 002; haven.v1.1 `content` / `is_error`) (mail text up to 20k chars); calls for an ended run fail | New |
+| A3 | Relayed app tools (RACP `tools/advertise`, controller profile, [spec 002](../../specs/002_racp_session_scoped_relayed_tools.md)): the run's tools (`mailr__search_mail {query}`, `mailr__read_mail {ref}`) exist for that session only, through `slyyd`'s MCP server (pi sees `mcp__mailr__search_mail`; `slyyd` maps names both ways), namespaced per app key, never shadowing data-source tools, gone when the run ends | New ([spec 002](../../specs/002_racp_session_scoped_relayed_tools.md)) |
+| A4 | An MCP call to a relayed tool becomes RACP `tool/execute` (§9.4) to the device; Haven answers within 30 s with `{result: [{type: "text", text}], isError?}` ([spec 002](../../specs/002_racp_session_scoped_relayed_tools.md); haven.v1.1 `content` / `is_error`) (mail text up to 20k chars); calls for an ended run fail | New |
 | A5 | Events for Mailr: text deltas, steps, sources (`title`, `uri?`, non-app sources), proposal, done, error, from pi's event stream (P4) | New |
 | A6 | Propose tool (a `slyyd` MCP tool): `draft {body, subject?, to?, cc?}`, `event {title, start, end?, video?}` (ISO with offset, local in `time_zone`, or date only); `slyyd` emits a `proposal` event and returns "proposed" to pi; the user applies it in the app, never the agent | New |
 | A7 | `turn/cancel` → pi `abort`; no events or tool calls after it; billing stops | New |
@@ -175,7 +175,7 @@ Status: **Ref** = behaviour exists in slyy-desktop and is ported · **Gap** = ex
 | Q1 | Audit events: pairing, revoke, scope changes, terminal open, approvals and writes, completion use; no prompts or content; one-way to AUD later (P10) | Ref (host-core table) / New |
 | Q2 | Logs: method, device, app, error; never tokens, prompts or content | Ref |
 
-### Keys and certificates (K, ADR 0005)
+### Keys and certificates (K, ADR [0005](../adr/0005_haven_slyyd_link.md))
 
 | ID | Requirement | Status |
 | --- | --- | --- |
@@ -222,7 +222,7 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 | First token | < 1.5 s p95 warm, < 2.5 s from suspended | A7 (proposed) |
 | Added latency in `slyyd` | ≤ 10 ms over the provider's / pi's own | proposed |
 | Concurrent clients | ≥ 16 per DART | ref |
-| Open completion streams | 4 per device | spec 001 |
+| Open completion streams | 4 per device | [spec 001](../../specs/001_racp_one_shot_completion.md) |
 | Frame / prompt | 1 MiB / 256 KiB | ref |
 | Event replay | 10,000 events / 24 h | ref |
 | Platforms | Linux x86-64 / arm64 (DART); macOS for development | |
@@ -242,17 +242,17 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 
 | ID | Decision | Options / recommendation |
 | --- | --- | --- |
-| S1 | How host-core reaches ≤ 1 MB inside `slyyd` | **Recommended:** seed `slyyd` from `crates/host-core` with history (ADR 0004), then replace tokio → threads, rustls / ring → libssl, bundled SQLite → libsqlite3, serde_json → shared codec, and drop desktop-only modules, behind the size gate from the first PR. The desktop keeps its own host-core until it can depend on `slyyd` crates (CRIE item: two host-cores during the transition) |
-| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Recommended:** model gateway directly (one meter, no Node start per call); spec 001 step 3 now names `slyyd` (ADR 0012) |
-| S3 | Approval lifetime: 30 min (desktop ref) vs 15 min after `done` (ADR 0008) | 15 min for app runs, 30 min for desktop sessions |
-| S4 | Tool prefix `<agent>__` (ADR 0008, schema) vs `<app>__` (Mailr proposal doc) | `<agent>__`; fix the Mailr doc |
+| S1 | How host-core reaches ≤ 1 MB inside `slyyd` | **Recommended:** seed `slyyd` from `crates/host-core` with history (ADR [0004](../adr/0004_slyyd_own_repo.md)), then replace tokio → threads, rustls / ring → libssl, bundled SQLite → libsqlite3, serde_json → shared codec, and drop desktop-only modules, behind the size gate from the first PR. The desktop keeps its own host-core until it can depend on `slyyd` crates (CRIE item: two host-cores during the transition) |
+| S2 | One-shot `completion/*`: model gateway directly, or a pi process | **Recommended:** model gateway directly (one meter, no Node start per call); [spec 001](../../specs/001_racp_one_shot_completion.md) step 3 now names `slyyd` (ADR [0012](../adr/0012_dart_is_slyyd_and_upstream_pi.md)) |
+| S3 | Approval lifetime: 30 min (desktop ref) vs 15 min after `done` (ADR [0008](../adr/0008_app_assist_on_pi_host.md)) | 15 min for app runs, 30 min for desktop sessions |
+| S4 | Tool prefix `<agent>__` (ADR [0008](../adr/0008_app_assist_on_pi_host.md), schema) vs `<app>__` (Mailr proposal doc) | `<agent>__`; fix the Mailr doc |
 | S5 | Terminal (`terminal/*`, `workspace/toolShell`) needs a PTY in `slyyd` | Later, owner + `terminal` scope only; not needed for the first milestone |
 | — | P8, P9, P10, P20, P21, A4, A6, A8 | Hub register |
 
 ## Build order towards the first milestone
 
-1. ADR 0004 amendment (decisions above, S1, S2); seed `slyyd` from host-core with history; size gate, fuzz targets and the RACP contract check (hub pin) in CI from day one.
+1. ADR [0004](../adr/0004_slyyd_own_repo.md) amendment (decisions above, S1, S2); seed `slyyd` from host-core with history; size gate, fuzz targets and the RACP contract check (hub pin) in CI from day one.
 2. Front door, devices, pairing with pins (E, D1–D4, K1–K2), RACP connection (C): Haven pairs against a real `slyyd`.
 3. Model gateway + `completion/*` + metering (M, U1): Haven phase 3 end to end, Mailr one-shot calls.
-4. pi supervisor + RPC mapping (P), MCP server, spec 002 relayed tools, profile `mailr`, propose tool, approvals (A, W): with Haven phase 4, one `assist/run` from Mailr with one `app_tools/call` round trip.
+4. pi supervisor + RPC mapping (P), MCP server, [spec 002](../../specs/002_racp_session_scoped_relayed_tools.md) relayed tools, profile `mailr`, propose tool, approvals (A, W): with Haven phase 4, one `assist/run` from Mailr with one `app_tools/call` round trip.
 5. D5, Q1, R1–R4, T2, T3, desktop sessions over pi: before any non-Wapsol user.

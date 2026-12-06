@@ -6,8 +6,8 @@ Scope: what changed since the 2026-11-28 review, read from the repos and the thr
 
 | ID | Conflict | Evidence | Action |
 | --- | --- | --- | --- |
-| U-C1 | Slyyd visibility | `mySlyy/slyyd` private; `components.md` + host-core public in slyy-desktop | ADR 0004 (U-A3) |
-| U-C2 | RACP producer in the wrong repo once Slyyd moves | ADR 0002: TypeBox in slyy-desktop is the source; server moves to slyyd | Done: ADR 0006 (U-A6) |
+| U-C1 | Slyyd visibility | `mySlyy/slyyd` private; `components.md` + host-core public in slyy-desktop | ADR [0004](../adr/0004_slyyd_own_repo.md) (U-A3) |
+| U-C2 | RACP producer in the wrong repo once Slyyd moves | ADR [0002](../adr/0002_shared_contracts.md): TypeBox in slyy-desktop is the source; server moves to slyyd | Done: ADR [0006](../adr/0006_racp_authored_in_hub.md) (U-A6) |
 | U-C3 | Desktop ADRs forbid a network port | slyy-desktop `docs/adr/0004-no-gateway-in-mvp.md`, `0011-host-rpc-and-storage-defaults.md` vs gateway mode `3f767cc` | Supersede for Slyyd only (U-A3 + P5) |
 | C3 (open) | haven.v1 mismatch still there | Mailr `HavenClient.swift` unchanged since 0.6.1 (no commits under `SlyyMailKit/Haven/` on 28-29.11) | U-A1, B2 |
 | U-C4 | Haven README says Haven "owns API keys" | Haven CRIE C6; ground rule 11 "Haven holds no secrets" | B0 (Haven docs fix) |
@@ -20,7 +20,7 @@ Scope: what changed since the 2026-11-28 review, read from the repos and the thr
 | Item | Where | Action |
 | --- | --- | --- |
 | JSON-RPC framing written 3 times | havend `json.rs`/`rpc.rs` (hand-rolled, size budget), Mailr `JSONValue.swift`, host-core `rpc/` (serde) | Keep 3 runtimes (budgets differ: havend < 1 MB); share only generated types from one schema (B1). No shared runtime crate: would pull serde/tokio into Haven |
-| Code analytics / size gates | Mailr `Tools/slyy-analytics`, Haven `scripts/size-check.sh`, Desktop architecture budgets (ADR 0235) | One reusable gate (B5) |
+| Code analytics / size gates | Mailr `Tools/slyy-analytics`, Haven `scripts/size-check.sh`, Desktop architecture budgets ([ADR 0235](https://github.com/mySlyy/slyy-desktop/blob/main/docs/adr/0235-domain-facades-and-architecture-budgets.md)) | One reusable gate (B5) |
 | CRIE reviews in 3 places | Mailr Project Book `data/review.json`, Haven spec page tab, hub `docs/CRIE/` | Repo-level → `<repo>/docs/CRIE/`, cross-repo → hub (plan rules) |
 | WebSocket client to build in Haven | Haven phase 3 (SHA-1, base64, framing) while pi-host already speaks RACP-WS | Network.framework WS on macOS (P13) before hand-rolling; Linux hand-rolled |
 
@@ -32,5 +32,5 @@ Scope: what changed since the 2026-11-28 review, read from the repos and the thr
 
 ## Done in this change
 
-- `docs/handoffs/` (4 files), `docs/unification/plan.md`, ADR 0004 (proposed), this review.
-- `decisions_open.md`, `components.md`, `sources.md`, `compat/matrix.toml`, `glossary.md` updated.
+- `docs/handoffs/` (4 files), [`docs/unification/plan.md`](../unification/plan.md), ADR [0004](../adr/0004_slyyd_own_repo.md) (proposed), this review.
+- `decisions_open.md`, `components.md`, `sources.md`, [`compat/matrix.toml`](../../compat/matrix.toml), `glossary.md` updated.

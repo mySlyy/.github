@@ -1,11 +1,11 @@
 # 002 RACP for app assistant runs: session-scoped relayed tools, app context, proposals
 
-Status: accepted · Date: 2026-12-05 · Closes: the RACP gaps in ADR 0008 §6–7 · Needed by: B3 (`slyyd`), B4 (Haven), B2 (Mailr) · Server: `slyyd` (ADR 0012); requirements in `docs/slyyd/spec.md` A1–A8, W1–W3, P4 · Schema: `contracts/racp/v1`
+Status: accepted · Date: 2026-12-05 · Closes: the RACP gaps in ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md) §6–7 · Needed by: B3 (`slyyd`), B4 (Haven), B2 (Mailr) · Server: `slyyd` (ADR [0012](../docs/adr/0012_dart_is_slyyd_and_upstream_pi.md)); requirements in [`docs/slyyd/spec.md`](../docs/slyyd/spec.md) A1–A8, W1–W3, P4 · Schema: `contracts/racp/v1`
 
 ## Why
 
-ADR 0008 runs app assistant loops in the DART and lets the app answer its own tools
-(`app_tools/call`). In the DART that is `slyyd` driving upstream `pi` (ADR 0012). Haven maps a run
+ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md) runs app assistant loops in the DART and lets the app answer its own tools
+(`app_tools/call`). In the DART that is `slyyd` driving upstream `pi` (ADR [0012](../docs/adr/0012_dart_is_slyyd_and_upstream_pi.md)). Haven maps a run
 onto RACP as `session/create` + `tools/advertise` + `turn/start`. RACP lacks three things: the
 authorisation for a controller to relay tools (below), a way to name the agent profile and app
 on a session, and a typed place for app context and proposals (§ Session, turn and item fields).
@@ -16,7 +16,7 @@ For relayed tools RACP has the mechanism but not the authorisation:
   disconnect"* - but it is **owner** only, written for a paired desktop relaying its MCP and
   plugin tools.
 - `tool/execute` exists as a server request with its payload and rules fixed in spec 19 §9.4.
-- Haven pairs as **controller + approver, never owner** (ADR 0005). So today it cannot advertise.
+- Haven pairs as **controller + approver, never owner** (ADR [0005](../docs/adr/0005_haven_slyyd_link.md)). So today it cannot advertise.
 
 This spec adds the controller case. It does not replace the owner case: a desktop keeps relaying
 its MCP and plugin tools exactly as §9.4 describes.
@@ -59,7 +59,7 @@ and gains a second profile distinguished by the caller's role.
 ## Rules for the controller profile
 
 1. **Namespace.** `name` matches haven.v1.1 `AppTool` (`^[a-z][a-z0-9_]{0,31}__[a-z][a-z0-9_]{0,63}$`,
-   description ≤ 2048) and the part before `__` equals the session's `agent`. ADR 0008 §5 requires rejecting anything else:
+   description ≤ 2048) and the part before `__` equals the session's `agent`. ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md) §5 requires rejecting anything else:
    `INVALID_ARGUMENT`. The call is **all or nothing** - one bad name rejects the whole set, so a
    caller never has to reason about partial state.
 2. **Ownership.** Only the connection that created the session may advertise into it. Any other
@@ -74,16 +74,16 @@ and gains a second profile distinguished by the caller's role.
    re-advertises.
 6. **Execution.** Unchanged from §9.4 ("Host" = `slyyd`): the permission decision precedes the relay request;
    the tool never runs on the Host and never receives Host secrets; the deadline is the tool's own
-   timeout (default 30 s, matching ADR 0008's `app_tools/call` timeout); if the connection is gone
+   timeout (default 30 s, matching ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md)'s `app_tools/call` timeout); if the connection is gone
    or does not answer, the tool fails `TOOL_FAILED` and **the turn continues**. Nothing is retried
    on another connection. `CLIENT_TOO_SLOW` is not used here - a slow tool is a tool failure, not
    a transport failure.
-7. **Read-only by contract.** ADR 0008 §3 makes app tools read-only; writes reach a source only as
+7. **Read-only by contract.** ADR [0008](../docs/adr/0008_app_assist_on_pi_host.md) §3 makes app tools read-only; writes reach a source only as
    a proposal the user confirms (`assist/confirm` → `approval/respond {allow-once}`). This spec
    adds no write path, and a relayed tool result is untrusted input like any other tool result.
 8. **Metering only.** `app` identifies the haven.v1 app key for metering per app (P8), exactly as
-   in specs/001: never used for authorisation, and budgets (P9) must not rely on it alone.
-9. **No terminal rights.** Advertising tools grants nothing else. ADR 0007 still governs
+   in [specs/001](001_racp_one_shot_completion.md): never used for authorisation, and budgets (P9) must not rely on it alone.
+9. **No terminal rights.** Advertising tools grants nothing else. ADR [0007](../docs/adr/0007_terminal_owner_opt_in.md) still governs
    `terminal/*`, and a controller device without the owner-granted `terminal` scope is refused.
 10. **Audit.** The advertisement, each relayed execution and each rejection are audit events on
     both sides (§9.4 rule 5), carrying `app` and the agent profile.
@@ -124,7 +124,7 @@ Relayed tools reach `pi` only through `slyyd`'s MCP server for that session (`pi
 | Field | Value |
 | --- | --- |
 | Class | `smart` |
-| Tools | relayed `mailr__search_mail {query}`, `mailr__read_mail {ref}`; propose; no `pi` built-ins (`--tools` empty), no terminal tools (ADR 0007) |
+| Tools | relayed `mailr__search_mail {query}`, `mailr__read_mail {ref}`; propose; no `pi` built-ins (`--tools` empty), no terminal tools (ADR [0007](../docs/adr/0007_terminal_owner_opt_in.md)) |
 | Context | `appContext {kind: composing\|reading\|mailbox, text ≤ ~72k chars, time_zone, now}` |
 | Output | mail's language, Markdown, cites `[n]` from `mailr__search_mail` |
 
@@ -144,7 +144,7 @@ and by the schema's `spec` pointer.
 
 ## Changes
 
-1. **Hub, this PR:** the schema entries below and the new sha256 in `compat/matrix.toml`.
+1. **Hub, this PR:** the schema entries below and the new sha256 in [`compat/matrix.toml`](../compat/matrix.toml).
    `x-methods["tools/advertise"]` becomes role `controller` with `params`, `result` and a `spec`
    pointer here; `x-server-requests["tool/execute"]` gains `params` and `result`; `$defs` gains
    `ToolsAdvertiseParams`, `RelayedTool`, `ToolsAdvertiseResult`, `ToolExecuteParams`,
@@ -152,8 +152,8 @@ and by the schema's `spec` pointer.
    `Proposal`, and `ItemSummary.proposal`; `session/create` and `turn/start` point at their new
    fields. Minor addition, stays v1.
 2. **B1:** regenerate types in all repos. New `$defs` means the generated output really changes
-   this time, unlike ADR 0011's `x-transport` edit.
-3. **B3 `slyyd` (Rust, ADR 0012):** `tools/advertise` with both profiles, a per-session
+   this time, unlike ADR [0011](../docs/adr/0011_macos_only_v1.md)'s `x-transport` edit.
+3. **B3 `slyyd` (Rust, ADR [0012](../docs/adr/0012_dart_is_slyyd_and_upstream_pi.md)):** `tools/advertise` with both profiles, a per-session
    relayed-tool registry served to `pi` by the session's MCP server, `tool/execute` dispatch as a
    server request, rules 1–15, the propose tool and the agent profile `mailr`. Reference for the
    semantics: slyy-desktop `packages/racp` (`server.ts:105` `srv_N` server requests; the

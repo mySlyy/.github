@@ -1,6 +1,6 @@
 # 0013 Slyyd ships under 1000 kB: no async runtime, OS TLS, shared `haven-core`
 
-Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: 0012 (DART = `slyyd` + upstream `pi`; `slyyd` is the RACP server) · Plan: `slyyd/spec.md` Size budget (~850 KB)
+Status: accepted · Date: 2026-12-05 · Closes: - · Depends on: [0012](0012_dart_is_slyyd_and_upstream_pi.md) (DART = `slyyd` + upstream `pi`; `slyyd` is the RACP server) · Plan: `slyyd/spec.md` Size budget (~850 KB)
 
 ## Context
 
@@ -30,9 +30,9 @@ reasoning no longer holds.
 
 1. **Hard budget: the `slyyd` release binary is ≤ 1000 kB** (1,024,000 B) per architecture.
 2. **Slyyd is host-core slimmed, not host-core with a flag.** It is seeded from `crates/host-core`
-   with git history (ADR 0004 keeps blame), then cut to the cap: desktop-only modules (window,
+   with git history (ADR [0004](0004_slyyd_own_repo.md) keeps blame), then cut to the cap: desktop-only modules (window,
    keyboard, computer use, data relocation, plugin UI) leave, and the dependencies below are
-   replaced. What stays is what `slyyd` needs as the RACP server (ADR 0012): gateway, secrets
+   replaced. What stays is what `slyyd` needs as the RACP server (ADR [0012](0012_dart_is_slyyd_and_upstream_pi.md)): gateway, secrets
    (AES-256-GCM scheme), permissions, audit, usage.
 3. **No async runtime, no Rust TLS stack, no bundled SQLite.** `tokio`, `tokio-rustls`,
    `tokio-tungstenite`, `futures-util`, `rustls`, `ring`, `serde_json`, `rusqlite`, `reqwest`,
@@ -41,12 +41,12 @@ reasoning no longer holds.
    (~30 KB of glue); the DART image ships it.
 4. **`crates/haven-core` is a shared dependency, by git, pinned.** Slyyd reuses its HTTP, WS,
    JSON and crypto code rather than hand-rolling a fourth copy. haven-core stays platform-free
-   (ADR 0011 §4) and gains what a server needs and a client did not: client-frame **unmasking**,
+   (ADR [0011](0011_macos_only_v1.md) §4) and gains what a server needs and a client did not: client-frame **unmasking**,
    and the server half of the upgrade (accept-key = SHA-1 + base64, both already present in
    `crypto.rs`). Additions land in slyy-haven with fuzz coverage, like everything else there.
 5. **Server-side TLS is Slyyd's own code**, written against the OS on Linux, since the DART runs
-   Linux. ADR 0011 deletes Haven's `tls/linux.rs` rather than moving it, so this is written fresh.
-   It must keep what ADR 0005 depends on: a stable SPKI so Haven's `spki` / `spki_next` pins
+   Linux. ADR [0011](0011_macos_only_v1.md) deletes Haven's `tls/linux.rs` rather than moving it, so this is written fresh.
+   It must keep what ADR [0005](0005_haven_slyyd_link.md) depends on: a stable SPKI so Haven's `spki` / `spki_next` pins
    match, and TLS 1.3 with 1.2 fallback.
 6. **The budget is enforced, not documented.** `scripts/size-check.sh` fails the build above
    1000 kB, `deny.toml` bans the crates above with `multiple-versions = "deny"`, and the repo
@@ -56,12 +56,12 @@ reasoning no longer holds.
    a parsed request head with no runtime dependency beyond `httparse`, and its unit tests are the
    front door's specification. Only the I/O layers are rewritten against threads and haven-core:
    `mod.rs`, and `relay.rs`, which stops relaying to Pi-Host and hands frames to the in-process
-   RACP server (ADR 0012). `throttle.rs` and `config.rs` are runtime-free already.
+   RACP server (ADR [0012](0012_dart_is_slyyd_and_upstream_pi.md)). `throttle.rs` and `config.rs` are runtime-free already.
 
 ## Consequences
 
 - Slyyd stops being "host-core in gateway mode". The glossary and `components.md` change with it.
-- **Stateful, but not bundled.** A `slyyd` that is the RACP server holds state (ADR 0012); it fits
+- **Stateful, but not bundled.** A `slyyd` that is the RACP server holds state (ADR [0012](0012_dart_is_slyyd_and_upstream_pi.md)); it fits
   only because SQLite and TLS come from the OS (`dlopen`), not from bundled crates. Steward, org
   and audit modes stay out of this binary; adding one means revisiting this budget in the same PR.
 - `httparse` is the one dependency worth keeping (small, no_std-capable, already fuzzed upstream)
@@ -69,8 +69,8 @@ reasoning no longer holds.
   preference, and record which won.
 - The perimeter's tests survive the rewrite: `gateway/tests.rs` and `handshake.rs`'s own module
   tests are runtime-independent and are the acceptance criteria for the new I/O layer. The RACP
-  server's acceptance criteria are the ported `packages/racp` tests (ADR 0012).
-- slyy-haven becomes a dependency of slyyd. It needs a licence file (ADR 0010) and a tag or pinned
+  server's acceptance criteria are the ported `packages/racp` tests (ADR [0012](0012_dart_is_slyyd_and_upstream_pi.md)).
+- slyy-haven becomes a dependency of slyyd. It needs a licence file (ADR [0010](0010_lineage_and_licences.md)) and a tag or pinned
   commit, and a haven-core change now has two consumers - CI in slyy-haven must keep passing for
   both.
 - Risk, recorded: hand-rolled TLS *configuration* against OpenSSL is the highest-risk code in this

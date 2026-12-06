@@ -1,6 +1,6 @@
 # 001 RACP one-shot streamed completion
 
-Status: accepted · Date: 2026-11-29, accepted 2026-11-30 · Closes: P4 (schema change in the same PR)
+Status: accepted · Date: 2026-11-29, accepted 2026-11-30 · Closes: [P4](../docs/decisions_open.md) (schema change in the same PR)
 
 ## Why
 
@@ -23,12 +23,12 @@ Mailr (summarise, draft) and later Shot need a plain model call: messages in, st
 - `app` is the haven.v1 app key Haven passes, for metering per app (P8). Set by the sender: never used for authorisation, and budgets (P9) must not rely on it alone.
 - Slyyd maps class → model from the admin-approved list; nothing is stored except usage (tokens, app, class, device) and an audit event.
 - Field case: RACP is camelCase (`streamId`, `maxTokens`), haven.v1 snake_case (`stream_id`, `max_tokens`); Haven maps between them.
-- Schema: `contracts/racp/v1/racp.schema.json` → `x-methods` (`completion/stream`, `completion/cancel`), `x-notifications` (`completion/delta`), `$defs` `Completion*`. Minor addition, stays v1.
+- Schema: [`contracts/racp/v1/racp.schema.json`](../contracts/racp/v1/racp.schema.json) → `x-methods` (`completion/stream`, `completion/cancel`), `x-notifications` (`completion/delta`), `$defs` `Completion*`. Minor addition, stays v1.
 
 ## Changes
 
-1. Hub: schema entries above, hash in `compat/matrix.toml` (done with this spec).
+1. Hub: schema entries above, hash in [`compat/matrix.toml`](../compat/matrix.toml) (done with this spec).
 2. B1: generate the new types in all repos.
-3. B3 Slyyd: handler, idempotency, stream cap and metering in `slyyd` (ADR 0012: no Pi-Host in the DART; model calls go through `slyyd`'s model gateway, `slyyd/spec.md` S2).
+3. B3 Slyyd: handler, idempotency, stream cap and metering in `slyyd` (ADR [0012](../docs/adr/0012_dart_is_slyyd_and_upstream_pi.md): no Pi-Host in the DART; model calls go through `slyyd`'s model gateway, `slyyd/spec.md` S2).
 4. B4 Haven phase 3: `chat/stream` → `completion/stream`, `chat/cancel` → `completion/cancel`.
 5. Haven haven.v1: `ModelClass` keeps four values; Haven answers `vision` / `embed` with an error until the RACP side has them.

@@ -1,6 +1,6 @@
 # Sources migrated into this repo
 
-claude.ai pages stay as drafting canvases. After migration, change the page, then open a PR here; the PR is what counts (ADR 0001).
+claude.ai pages stay as drafting canvases. After migration, change the page, then open a PR here; the PR is what counts (ADR [0001](adr/0001_architecture_home.md)).
 
 | Page | Link | Migrated to | Left where |
 | --- | --- | --- | --- |
