@@ -31,3 +31,5 @@ flowchart LR
 - Haven becomes a hard dependency of the Desktop gateway build and mobile; for Mailr and Shot it stays optional (no AI without it).
 - Haven gains a mobile build target (HavenKit Swift, later Kotlin) earlier than phase 5.
 - Slyy Office is a planned future client with no repo yet; when it starts, it uses haven.v1 like Mailr and Shot.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

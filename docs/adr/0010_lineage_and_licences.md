@@ -59,3 +59,5 @@ upstream `pi` directly, and the TypeScript code becomes the behavioural referenc
   unaffected either way, but the file should exist before the dependency is declared.
 - `pi`'s MIT licence is unaffected: it is a dependency, not vendored source.
 - No code changes. This ADR only fixes what the docs assert.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

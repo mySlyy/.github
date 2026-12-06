@@ -29,3 +29,5 @@ Licences: anything seeded from slyy-desktop carries PI-Desktop's LGPL-3.0-or-lat
 | agentix, drivers | agentix, agentix-SAP-driver, agentix-driver-odoo | mixed | Python agent framework + ERP drivers | Overlap with Odoo Toolkit / SAP extension, see CRIE |
 | Architecture hub | [.github](https://github.com/mySlyy/.github) | public | This repo | - |
 | `pi` upstream | [earendil-works/pi](https://github.com/earendil-works/pi) | public, **not ours** | MIT. The DART's agent runtime: pinned, unmodified, driven by `slyyd` (ADR 0012). In slyy-desktop also Pi-Host's pinned, patched npm sidecar (`@earendil-works/pi-*` at `1.5.2`) | **Drop-in only.** Consumed as a dependency, never vendored or edited (ADR 0010). A local clone is a read-only reference: configure it so nothing can be pushed (see `CLAUDE.md`) |
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

@@ -62,3 +62,5 @@ Status: accepted · Date: 2026-12-05 · Closes: P17, P18 (not pursued); narrows 
   matrix - Electron builds for three platforms are a separate question, which this ADR does not
   decide; `architecture/overview.md`'s Desktop row is left to that decision and only Haven and
   Mailr rows change here.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

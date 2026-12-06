@@ -55,3 +55,5 @@ IDs: `P` from the Haven spec (kept as-is), `A` from the architecture page, `C` c
 | - | RACP for app assistant runs: `tools/advertise` gains a controller profile (`<agent>__<tool>`, turn-scoped); `session/create` agent / app / ephemeral, `turn/start` appContext, `item.completed` proposal; `tool/execute` typed (§9.4) | specs/002 |
 
 Per-extension decisions (Odoo, Salesforce, SAP, Google, M365, Exchange, Mail, migrations) stay in the architecture backlog: `architecture/backlog.md`.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

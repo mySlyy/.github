@@ -43,3 +43,5 @@ Mobile (HavenKit, P3): same pairing; the token lives in the app-group Keychain s
 - Gateway QR payload gains `spki` and `spki_next` (desktop `packages/shared/src/mobile-pairing.ts`, then slyyd); Slyyd needs key-keeping renewal and the rotation notice (B3).
 - `architecture/client_conduit.md` and ground rule 11 updated with this ADR.
 - P14 is also an account step: one Apple Team ID for Mailr, Shot, Desktop, Haven (B5 signing).
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

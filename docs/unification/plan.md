@@ -62,3 +62,5 @@ B0 and B5 can start at once, in parallel with phase A.
 - One PR per repo per item; link the U- / B- ID in the PR title.
 - Repo-level CRIE results go to `<repo>/docs/CRIE/`; cross-repo results to `docs/CRIE/` here.
 - Update the handoff file of a repo when its row in this plan changes state; delete the handoffs once phase B is done.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

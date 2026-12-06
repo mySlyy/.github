@@ -53,9 +53,9 @@ uses = [
 
 [components.slyy-mailr]
 repo = "mySlyy/slyy-mailr"
-version = "0.13.8"
+version = "0.14.0"
 uses = [
-  { contract = "haven-v1", role = "client", vendored = "contracts/haven.v1.schema.json", note = "generated types (HavenV1.generated.swift) since 0.13.8 / #8; hub pin in contracts/hub_ref, verified in CI. Sends haven/initialize, assist/run, assist/cancel, assist/confirm and answers app_tools/call. Does NOT call grants/request yet (B2 remainder); waits for assist/* in Haven (B4)" },
+  { contract = "haven-v1", role = "client", vendored = "contracts/haven.v1.schema.json", note = "generated types (HavenV1.generated.swift) since 0.13.8 / #8; hub pin 909afa4 in contracts/hub_ref, verified in CI. 0.14.0 follows specs/003: grants/request, chat/stream, assist/run|cancel|confirm, answers app_tools/call, reconnect, link status. Waits for assist/* in Haven (B4-assist)" },
 ]
 
 [components.shot]

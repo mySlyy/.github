@@ -85,3 +85,5 @@ ADRs [0010](../adr/0010_lineage_and_licences.md), [0011](../adr/0011_macos_only_
 [specs/002](../../specs/002_racp_session_scoped_relayed_tools.md);
 briefs in [`docs/handoffs/`](../handoffs/); previous review
 [CRIE 2026-11-29](2026-11-29_unification.md).
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

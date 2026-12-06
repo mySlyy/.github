@@ -71,3 +71,5 @@ Open a thread, press ⌘J, ask something that forces `mailr__search_mail`. Expec
 
 - Mailr coding session: https://claude.ai/code/cshk_01QvF39BhhqKGbr78Kij3V8X57w5rfAhGCGwqfWPdhCW3u
 - Mailr canvas: https://claude.ai/artifact/4uEdFGq4abjGre83GPsda3 · Project Book: https://claude.ai/artifact/4QHky2pUAWPXuEztduLXyy
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

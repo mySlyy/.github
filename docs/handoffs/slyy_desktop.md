@@ -64,3 +64,5 @@ moves to slyyd with the seed.
 - Desktop analysis session: https://claude.ai/code/cshk_01QvF39B5qKzcX1uHUaoXZGuW46jp1Wd1X26tQnRgky3d1
 - Design & Architecture Decisions page: https://claude.ai/artifact/3yCrurTVobMu4hetE6APAB
 - Desktop wireframes canvas: https://claude.ai/artifact/7yfV67qxuqKTVbsANcKoum
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

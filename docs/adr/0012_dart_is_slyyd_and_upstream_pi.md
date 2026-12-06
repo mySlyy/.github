@@ -25,3 +25,5 @@ Status: accepted · Date: 2026-12-05 · Closes: U-C10 · Amends: 0004 · Source:
 - ADR 0007 is enforced by `slyyd`, which holds the device records.
 - ADR 0005 unchanged: the endpoint is `slyyd`'s listener, pairing and SPKI pins as before.
 - Docs that still place Pi-Host, workspace runners or a Node RACP server in the DART are wrong and get fixed when touched (architecture overview, system map).
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

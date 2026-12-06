@@ -256,3 +256,5 @@ Not taken over from host-core: tokio, rustls / ring, bundled SQLite, serde / ser
 3. Model gateway + `completion/*` + metering (M, U1): Haven phase 3 end to end, Mailr one-shot calls.
 4. pi supervisor + RPC mapping (P), MCP server, spec 002 relayed tools, profile `mailr`, propose tool, approvals (A, W): with Haven phase 4, one `assist/run` from Mailr with one `app_tools/call` round trip.
 5. D5, Q1, R1–R4, T2, T3, desktop sessions over pi: before any non-Wapsol user.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

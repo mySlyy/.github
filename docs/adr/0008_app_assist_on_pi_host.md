@@ -41,3 +41,5 @@ Status: accepted, amended by 0012 ("Pi-Host" below means the DART's agent runtim
 - Haven gains a request path into apps: it must time out `app_tools/call` (30 s), cap result size (`max_message_bytes`), and drop calls for runs that ended.
 - Prompt injection: mail text and app tool results reach the agent as untrusted data. Mitigation is structural: app tools are read-only, writes only as proposals the user confirms in the app, data-source write grants checked in Slyyd. P21 (filtering client data) stays open.
 - MITM: the app ↔ Haven hop is the 0600 local socket with peer identity (low); Haven ↔ Slyyd is WSS with SPKI pins (ADR 0005, low). No new network hop.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

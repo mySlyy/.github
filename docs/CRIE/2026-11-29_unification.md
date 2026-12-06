@@ -34,3 +34,5 @@ Scope: what changed since the 2026-11-28 review, read from the repos and the thr
 
 - `docs/handoffs/` (4 files), `docs/unification/plan.md`, ADR 0004 (proposed), this review.
 - `decisions_open.md`, `components.md`, `sources.md`, `compat/matrix.toml`, `glossary.md` updated.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

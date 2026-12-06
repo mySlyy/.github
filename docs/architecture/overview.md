@@ -100,3 +100,5 @@ Decided (ADR 0003): every client (Mobile, Desktop, Mailr, Shot, Slyy Office) rea
 - Graphs (lineage, spaces) are SQLite node/edge tables in `slyyd` (ADR 0012; formerly host-core). No graph database until measurements demand one. An edge takes the stricter scope of its two ends.
 
 Open: artifacts built from source data when promoted (A1), the home of the egress proxy and the steward / org / audit modes, the Desktop platform matrix (P23). See `../decisions_open.md`.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

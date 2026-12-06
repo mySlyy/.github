@@ -18,3 +18,5 @@ Architecture was spread over three claude.ai pages (Haven spec, Mailr project bo
 - Each claude.ai page gets a banner line pointing to the migrated file (`../sources.md`).
 - Repo READMEs link here for architecture and contracts.
 - Haven spec and build plan move into `slyy-haven/docs/`; Mailr book's architecture section is marked historical.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).
