@@ -21,3 +21,5 @@ Status: accepted, amended by 0006 (RACP producer) · Date: 2026-11-28 · Closes:
 - `.github` becomes the contract owner for review: protocol changes need a PR here.
 - slyy-desktop `main` fixture is behind; desktop must reconcile its two long-lived branches (C5).
 - Mailr's hand-written `HavenClient` is replaced by generated HavenKit once `contracts/haven/v1` exists.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

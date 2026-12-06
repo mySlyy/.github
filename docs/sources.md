@@ -13,3 +13,5 @@ claude.ai pages stay as drafting canvases. After migration, change the page, the
 | Mailr design canvas | https://claude.ai/artifact/4uEdFGq4abjGre83GPsda3 | - | Copies in `slyy-mailr/Docs/project-book/wireframes` |
 
 Migration date: 2026-11-28; session pages added 2026-11-29.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

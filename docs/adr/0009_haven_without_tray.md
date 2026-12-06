@@ -21,3 +21,5 @@ Status: accepted · Date: 2026-12-05 · Closes: P22 · Source: slyy-haven PR #11
 - ADR 0007's "later Haven tray" for terminal scope grants no longer applies: owner-only grant / revoke UI stays in Slyy Desktop.
 - P15 (which app installs Haven first) is unchanged but now means "which app ships `havend`".
 - Install size on macOS: `havend` alone (~0.47 MB signed). Memory targets: < 2 MB idle and in use (Haven spec).
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

@@ -23,3 +23,5 @@ Status: accepted, amended by 0012 (DART = `slyyd` + upstream `pi`; Pi-Host does 
 
 - RACP's producer moves to the hub (U-A6, amends ADR 0002).
 - `compat/matrix.toml` gets a `slyyd` row; slyy-desktop's gateway row goes away after the move.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

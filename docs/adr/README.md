@@ -19,3 +19,5 @@ Template: Status (proposed / accepted / superseded by NNNN) · Date · Closes (I
 | 0011 | [v1 ships macOS only; Linux and Windows leave the contract and the code](0011_macos_only_v1.md) | accepted |
 | 0012 | [The DART runs `slyyd` and upstream `pi`; the RACP server moves into `slyyd`](0012_dart_is_slyyd_and_upstream_pi.md) | accepted |
 | 0013 | [Slyyd ships under 1000 kB: no async runtime, OS TLS, shared `haven-core`](0013_slyyd_size_budget.md) | accepted |
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

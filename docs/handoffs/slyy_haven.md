@@ -87,3 +87,5 @@ ADR 0011.
 
 - Haven analysis session: https://claude.ai/code/cshk_01QvF398xWEdnYLymxqMEYzx7p1nUc8THcNTV4pbgUYT6E
 - Spec page (spec, build plan, CRIE review): https://claude.ai/artifact/VJs8JiHLpNo2aT6z4j8ZZG
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

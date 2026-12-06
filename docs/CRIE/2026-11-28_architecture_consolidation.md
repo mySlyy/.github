@@ -39,3 +39,5 @@ Scope: 3 claude.ai pages, repos slyy-desktop, slyy-haven, slyy-mailr, slyy-mo, s
 - Hub structure, ADR 0001, 0002, migrated architecture, decisions register, glossary, components, MITM assessment.
 - `contracts/racp/v1/racp.schema.json` (sha256 `d0bf6220…`), `contracts/haven/v1/README.md` with the mismatch table.
 - `compat/matrix.toml`, `scripts/check_contracts.py`, CI `contracts.yml`.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

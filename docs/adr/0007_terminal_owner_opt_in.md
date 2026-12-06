@@ -23,3 +23,5 @@ Status: accepted, amended by 0009 (no Haven tray: the grant / revoke UI stays in
 - Slyyd (B3) needs a per-device scope store, owner-only grant / revoke (UI in desktop, later Haven tray) and the audit events.
 - A stolen non-owner `pdt1.` token no longer reaches a shell. An opted-in device that gets compromised still does; device revoke (close code 4401) and the scope revoke are the fix.
 - If the scope later becomes a RACP operation (grant / revoke over the wire), it is added to `contracts/racp/v1` with role `owner`.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

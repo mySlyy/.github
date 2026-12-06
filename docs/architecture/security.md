@@ -31,3 +31,5 @@ Likelihood × impact, before → after the listed mitigation.
 | Org VM → APNs / FCM | Push content leak | Low | Push carries event ID and fixed title only | Low |
 
 Highest priority now: signing secrets for Haven and apps (row 1) - still the top item, and now the only thing standing between a local process and an app's assistant traffic. Then P13, and Slyyd's server-side TLS (ADR 0013) before it carries traffic. Haven's phase-3 link and its pin rotation already ship.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

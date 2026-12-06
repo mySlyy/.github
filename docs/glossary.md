@@ -27,3 +27,5 @@ One name per thing. Use the bold name in new docs and code comments; the others 
 | **RC4** | re-cloud admin plane proposed for fleet, policy, cost | - |
 | **Gateway desktop build** | Desktop build that talks to a DART; `main` since desktop PR #7 (C5) | - |
 | **Local-only desktop** | Desktop build on `main` with embedded host-core and pi | - |
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

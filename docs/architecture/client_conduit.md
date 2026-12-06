@@ -49,3 +49,5 @@ Reference code only. The DART does not run it: `slyyd` is seeded from host-core 
 2. Model call (Mailr summarises): `chat/stream {class:"fast"}` → grant check → RACP to Slyyd (wakes DART) → deltas back as `chat/delta`.
 3. Agent write (Desktop sends a mail): session via pass-through → `pi` calls `slyyd`'s write tool → `slyyd` holds the call, approval request → Haven relays to Desktop → user approves → Slyyd sends with user's credentials.
 4. Folder sync: user picks folder in Haven → watch, hash, upload ≤ 25 MB → read-only mirror on the DART's data volume, exposed to `pi` sessions by `slyyd`.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

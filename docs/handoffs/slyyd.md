@@ -50,3 +50,5 @@ ADR 0003 (all clients through Haven) · 0004 (own repo, seeded from host-core; a
 0005 (endpoint, pairing, SPKI pins, controller + approver roles) · 0007 (no `terminal` scope by
 default; enforced by `slyyd`, which holds the device records) · 0010 (licence; `pi` never edited) ·
 0012 (DART = `slyyd` + upstream `pi`) · 0013 (≤ 1000 kB) · specs/001 · specs/002.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

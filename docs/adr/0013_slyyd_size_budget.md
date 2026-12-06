@@ -76,3 +76,5 @@ reasoning no longer holds.
 - Risk, recorded: hand-rolled TLS *configuration* against OpenSSL is the highest-risk code in this
   plan. It is configuration of a vetted library, not cryptography, and it gets a fuzz target and
   an integration test against a real client before it carries traffic.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

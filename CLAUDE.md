@@ -14,6 +14,9 @@ When this repo and a program repo disagree, this repo wins on anything cross-rep
 and *code* disagree, the code is the fact and this repo has a bug - fix it here and record it in
 `docs/CRIE/`.
 
+When two hub documents disagree, the **newest one has precedence** (its Date / As of line, else
+its last commit). Act on the newer one and fix the older one in the same or the next PR.
+
 ## Where things go
 
 | Kind | Place |

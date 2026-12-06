@@ -73,3 +73,5 @@ Proposed, open as A8. Sources never call the agent; they write a row.
 - Haven reaches only the edge router on 443; RACP v1 over WSS.
 - Endpoint: `wss://<dart-host>/v1/racp/ws` from the pairing QR (ADR 0005); `haven config slyyd host:port` stays a dev override.
 - Haven pre-wakes the DART when an app gains focus (Haven phase 3).
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

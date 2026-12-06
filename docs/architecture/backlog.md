@@ -25,3 +25,5 @@ From the architecture page, 2026-11-28. Nothing here is implemented unless the r
 | Core | Update safety | Snapshot before each version (keep 3), restore in Settings, one-time import from `~/.pi-desktop` | none |
 | Clients | Mobile MVP + gateway desktop branch | SwiftUI / Compose ~2–6 MB: pairing, sessions, transcript, approvals, push | A5, C2, C5 |
 | Ops | Upstream sync | PI-Desktop 0.24 merged (upstream = PI-Desktop, not `pi`; ADR 0010); weekly after v1; releases to mySlyy/releases (now public) | `SLYY_RELEASES_TOKEN` |
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).

@@ -24,3 +24,5 @@ Status: accepted · Date: 2026-11-29 · Closes: U-C2 · Amends: 0002 (producer o
 - Pins `d0bf6220…` (slyy-desktop fixture, slyy-mo vendored copy) are the flat pre-0006 layout with the same definitions; they re-vendor in B1.
 - Spec 001 (`completion/stream`) lands as an `x-methods` entry plus `$defs` here once accepted.
 - Many operations still have no typed params / result (only a `spec` pointer). Typing them is additive and happens per operation, here first.
+
+Rendered overview of all hub documents: [Slyy System Map](https://claude.ai/artifact/96N3PSqeqa1f15ABsrxDiK) (claude.ai page built from `docs/architecture/slyy_system_map.html`; git stays canonical, ADR 0001).
