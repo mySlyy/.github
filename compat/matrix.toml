@@ -1,7 +1,7 @@
 # Compatibility matrix: which component version speaks which contract version.
 # Update the row in the same PR / release that changes a component's contract use.
 # Checked by scripts/check_contracts.py (paths exist, hashes match).
-# As of 2026-12-05.
+# As of 2026-12-06.
 
 [contracts.racp-v1]
 path = "contracts/racp/v1/racp.schema.json"
@@ -53,9 +53,9 @@ uses = [
 
 [components.slyy-mailr]
 repo = "mySlyy/slyy-mailr"
-version = "0.13.8"
+version = "0.14.0"
 uses = [
-  { contract = "haven-v1", role = "client", vendored = "contracts/haven.v1.schema.json", note = "generated types (HavenV1.generated.swift) since 0.13.8 / #8; hub pin in contracts/hub_ref, verified in CI. Sends haven/initialize, assist/run, assist/cancel, assist/confirm and answers app_tools/call. Does NOT call grants/request yet (B2 remainder); waits for assist/* in Haven (B4)" },
+  { contract = "haven-v1", role = "client", vendored = "contracts/haven.v1.schema.json", note = "generated types (HavenV1.generated.swift); hub pin in contracts/hub_ref, verified in CI. 0.14.0 adds grants/request {agent: true} and the pending state (spec 003), closing the B2 remainder. Still pins hub 909afa4: re-pin in B7. Waits for assist/* in Haven (B4-assist)" },
 ]
 
 [components.shot]
