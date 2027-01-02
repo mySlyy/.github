@@ -12,7 +12,7 @@ Pairing the first Mac with a real DART on 2026-12-31 took a login on the server,
 | --- | --- |
 | Restart, AI sessions lost | The installed Slyyd issues codes only at start |
 | Long code | It carries a 256-bit token and two key fingerprints |
-| Time pressure | 5 minutes, because whoever holds the code can use it |
+| Time pressure | 5 minutes for codes made at start, because whoever holds the code can use it |
 | Nobody can read it out | Copy and paste only, so it ends up in mail and chat |
 
 Goal: the admin reads out an address and a number, the user types them, done.
@@ -43,7 +43,7 @@ A PAKE (password-authenticated key exchange) lets both sides prove that they kno
 - 8 digits, random, single use, in memory only, never in a log.
 - 5 wrong attempts void the number. The chance to guess it is 1 in 20 million.
 - One number at a time; a new one replaces the old one.
-- Valid for 60 minutes instead of 10. This needs approval.
+- Valid for 10 minutes, as in 0005 (owner's decision, 2027-01-02).
 
 ## MITM risk
 
@@ -71,5 +71,4 @@ A PAKE (password-authenticated key exchange) lets both sides prove that they kno
 ## To decide
 
 1. The method: PAKE, or the 32-character code if the PAKE does not fit.
-2. Valid for 60 minutes, or 10 as today.
-3. Who reviews the security.
+2. Who reviews the security.
