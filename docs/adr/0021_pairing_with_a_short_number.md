@@ -34,7 +34,7 @@ A PAKE (password-authenticated key exchange) lets both sides prove that they kno
 1. The admin runs `slyyd pair`. Slyyd keeps running and prints, for example, `203.0.113.7  4829 1307`.
 2. The user opens Haven, enters the address and the number, and clicks Connect. An address known from the organisation's settings is filled in.
 3. Haven opens TLS and notes the SHA-256 of the key the server shows. It does not trust the server yet and sends nothing but the PAKE messages.
-4. Both run SPAKE2 (RFC 9382, P-256) with the number as the password. The key fingerprint, the address and the protocol version are part of the transcript. Both must confirm.
+4. Both run a PAKE on P-256 with the number as the password: CPace (draft-irtf-cfrg-cpace), see Size trial. The key fingerprint, the address and the protocol version are part of the transcript. Both must confirm.
 5. Only then does Slyyd send the device token, and Haven stores the token and the fingerprint. If a key was swapped, the confirmation fails and nothing is stored.
 6. From there on everything stays as in 0005 and 0018: pin, roles, device list, revoke.
 
@@ -53,22 +53,37 @@ A PAKE (password-authenticated key exchange) lets both sides prove that they kno
 | Number overheard or forwarded | Medium, as in 0005 | Whoever has it can use it before the user does. Single use, and the DART shows each new device |
 | User is given a false address and number | Medium, as in 0005 | No method on the Mac can detect this. Haven shows the address before it connects |
 | Attacker uses up the 5 attempts | Low, a nuisance | The admin issues a new number. Attempts are also limited per address |
-| Error in the cryptography | High until reviewed | No own implementation of SPAKE2 without an outside review; prefer a reviewed library |
+| Error in the cryptography | High until reviewed | The variant that fits has code of our own for the map from the number to a point. No release without an outside review |
 
 ## Consequences
 
 - Slyyd: the PAKE and one pairing method before authentication. Haven: the same, and two input fields.
 - `racp.v1` and `haven.v1` get additions. Old codes stay valid.
-- Size is not measured: Slyyd's budget is in 0013, and Haven's disk image may have 250,000 bytes and is at 245,193. **This may not fit** and has to be tried first.
+- Haven's size is tight, see Size trial. Slyyd's part is not measured; it can use the OpenSSL 3 it already uses.
 - `spki_next` is not part of the number. Slyyd sends it after the confirmation.
+
+## Size trial (2027-01-02)
+
+Haven 0.3.3, built as shipped but with an ad-hoc signature, so only the growth counts. The disk image has 4,807 bytes left.
+
+| Variant | Disk image grows by | Fits |
+| --- | --- | --- |
+| SPAKE2, crate `spake2` 0.4.0 | 9,704 | no |
+| CPace, crate `pake-cpace` 0.1.8 | 9,684 | no |
+| SPAKE2 on P-256, crate `p256` 0.14.0 | 7,980 | no |
+| **CPace on P-256, multiplications by Apple's Security framework** | **2,360** | **yes, 2,447 left** |
+
+- The last variant pairs with the right number, and refuses a wrong number and a swapped key. It adds no dependency.
+- Not included: the pairing method in the protocol, the input fields and the messages. They have to fit into the 2,447 bytes, or be paid for with refactors.
+- The trial is not checked against published test vectors and not reviewed. It must not ship.
 
 ## Rollout
 
 1. Publish `slyyd pair` from 0016 and install it on the DARTs. This ends the restart, without any change in Haven.
-2. Trial of SPAKE2 in Slyyd and Haven: size, library, licence.
-3. Security review, then the build.
+2. Security review of the method and of the map.
+3. Build in Slyyd and Haven, tested with the vectors of RFC 9380 and of the CPace draft.
 
 ## To decide
 
-1. The method: PAKE, or the 32-character code if the PAKE does not fit.
+1. The method: CPace over Apple's framework, or the 32-character code if the rest does not fit.
 2. Who reviews the security.
